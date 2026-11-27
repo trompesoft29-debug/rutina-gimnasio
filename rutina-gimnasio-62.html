@@ -8,6 +8,8 @@
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="screen-orientation" content="portrait">
+<meta name="x5-orientation" content="portrait">
 <title>Rutina 62 · Rutina de gimnasio</title>
 <style>
 /* =========================================================
@@ -424,6 +426,17 @@ footer p+p{margin-top:4px}
 .t-actions .iconbtn{width:40px; height:40px; border-radius:10px; border:1px solid var(--line); color:var(--ink2)}
 .t-actions .iconbtn:active{background:var(--surface3)}
 
+/* Cuando el descanso ha terminado: el reloj avisa y no se calla solo. */
+#timerbar.alarm .timer-in{
+  border-color:rgba(168,36,28,.5);
+  box-shadow:0 0 0 3px rgba(168,36,28,.13), var(--shadow-lg);
+}
+#timerbar.alarm .t-fg{stroke:var(--bad)}
+#timerbar.alarm .t-time{color:var(--bad)}
+#timerbar.alarm .t-label{color:var(--bad)}
+#timerbar.alarm .t-ring{animation:pulsoAviso 1.05s ease-in-out infinite}
+@keyframes pulsoAviso{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+
 /* =========================================================
    MODALES, FOTO Y AVISO
    ========================================================= */
@@ -536,8 +549,11 @@ body.timer-on #toast{bottom:calc(132px + var(--sab))}
   .brand-mark{width:36px; height:36px; border-radius:10px}
   .iconbtn{width:38px; height:38px}
   .topbar-in{gap:4px}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stats .stat:nth-child(3){display:none}
+  .stats{gap:6px}
+  .stat{padding:9px 9px}
+  .stat .k{font-size:.57rem; letter-spacing:.05em}
+  .stat .v{font-size:1rem}
+  .stat .v small{font-size:.6rem}
   .nextbox .btn{margin-left:0}
   .ex-head{flex-wrap:wrap}
   .t-body{flex:1 1 100px}
@@ -546,6 +562,32 @@ body.timer-on #toast{bottom:calc(132px + var(--sab))}
   .t-ring{width:56px; height:56px}
   .t-time{font-size:.9rem}
 }
+/* =========================================================
+   SI SE GIRA EL MÓVIL, LA APP SIGUE CON EL ANCHO DE UN VERTICAL
+   (el bloqueo real de orientación solo lo permite el navegador en
+   pantalla completa; esto evita que la página se estire de lado)
+   ========================================================= */
+.giro{display:none}
+@media (orientation:landscape) and (max-height:560px){
+  .wrap{max-width:470px}
+  .giro{
+    display:flex; align-items:center; gap:9px; margin-top:14px; padding:10px 12px;
+    border-radius:12px; font-size:.82rem; font-weight:650; line-height:1.35;
+    background:var(--warmsoft); color:var(--warm); border:1px solid rgba(180,92,12,.28);
+  }
+  .giro svg{width:19px; height:19px; flex-shrink:0}
+  .hero{grid-template-columns:1fr; gap:0}
+  .ring{display:none}
+  .ex-in{grid-template-columns:1fr}
+  .ex-media{height:min(46vw,200px); aspect-ratio:auto; margin:0; border-radius:0; box-shadow:none}
+  .ex-body{padding:13px 14px 15px}
+  .movcard{display:flex; flex-direction:column; gap:12px; padding:14px 15px 15px}
+  .mov-media{height:min(46vw,200px); aspect-ratio:auto; align-self:auto}
+  .sets-head,.setrow{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 50px}
+  .sestabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:4px}
+  .sestabs button{justify-content:center; padding:8px 3px; font-size:.8rem}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.001s !important; animation-duration:.001s !important}
   html{scroll-behavior:auto}
@@ -553,7 +595,7 @@ body.timer-on #toast{bottom:calc(132px + var(--sab))}
 @media print{
   body{background:#fff; color:#000; padding:0}
   body::before{display:none}
-  .topbar,#timerbar,#toast,.overlay,.jump,.finish .btn,.iconbtn,.mov-actions,.sestabs,#sec1 .mov-media,#sec3 .mov-media{display:none !important}
+  .topbar,#timerbar,#toast,.overlay,.jump,.giro,.finish .btn,.iconbtn,.mov-actions,.sestabs,#sec1 .mov-media,#sec3 .mov-media{display:none !important}
   .hero{background:#0b4066 !important; box-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact}
   .ex,.movcard,.hero{break-inside:avoid; box-shadow:none}
   .step button{display:none}
@@ -589,6 +631,11 @@ body.timer-on #toast{bottom:calc(132px + var(--sab))}
 
 <main class="wrap">
 
+  <div class="giro" id="giroAviso" role="status">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
+    Pon el móvil en vertical: la app está pensada para usarla así
+  </div>
+
   <div class="sestabs" role="tablist" aria-label="Elegir sesión">
     <button type="button" role="tab" data-ses="0" aria-selected="true" aria-controls="sec2"><span class="dotc" data-dot="0"></span>Sesión 1</button>
     <button type="button" role="tab" data-ses="1" aria-selected="false" aria-controls="sec2"><span class="dotc" data-dot="1"></span>Sesión 2</button>
@@ -618,7 +665,7 @@ body.timer-on #toast{bottom:calc(132px + var(--sab))}
   <div class="stats">
     <div class="stat"><span class="k">Series hechas</span><span class="v num"><span id="statSets">0</span><small>/ <span id="statSetsTotal">27</span></small></span></div>
     <div class="stat"><span class="k">Ejercicios</span><span class="v num"><span id="statEx">0</span><small>/ <span id="statExTotal">9</span></small></span></div>
-    <div class="stat"><span class="k">Descanso</span><span class="v num">60<small>s</small></span></div>
+    <div class="stat"><span class="k">Peso total</span><span class="v num"><span id="statPeso">0</span><small>kg</small></span></div>
   </div>
 
   <nav class="jump" aria-label="Ir a cada parte de la sesión">
@@ -720,6 +767,7 @@ body.timer-on #toast{bottom:calc(132px + var(--sab))}
   <div class="finish">
     <div class="fin-meta">
       <span>Series: <b id="finSets">0/27</b></span>
+      <span>Peso: <b id="finPeso">0 kg</b></span>
       <span>Última sesión: <b id="finLast">—</b></span>
     </div>
     <button class="btn btn-good" id="finishBtn" type="button">
@@ -1023,13 +1071,35 @@ function guardar() { store.set(claveSesion(ses.n), state); }
 function seriesHechas() {
   return ses.ex.reduce((n, e) => n + state.sets[e.id].filter(x => x.d).length, 0);
 }
+
+/* Peso total levantado: peso × repeticiones de cada serie marcada como hecha. */
+function volumenSesion() {
+  let total = 0;
+  ses.ex.forEach(e => {
+    state.sets[e.id].forEach(s => {
+      if (!s.d) return;
+      const kg = num(s.w) || 0;
+      const reps = num(s.r);
+      total += kg * (reps == null ? e.min : reps);
+    });
+  });
+  return Math.round(total);
+}
+const fmtNum = n => Number(n || 0).toLocaleString('es-ES', { maximumFractionDigits: 0 });
+
+function actualizarPeso() {
+  const v = fmtNum(volumenSesion());
+  setText('#statPeso', v);
+  setText('#finPeso', v + ' kg');
+}
+
 function sesionCompleta(s) {
   const st = cargarEstado(s);
   return s.ex.every(e => st.sets[e.id].every(x => x.d));
 }
 
 /* =========================================================
-   4. SONIDO Y PANTALLA ENCENDIDA
+   4. SONIDO, PANTALLA ENCENDIDA Y ORIENTACIÓN
    ========================================================= */
 let audioCtx = null;
 function prepararAudio() {
@@ -1066,20 +1136,117 @@ function beep(veces, hz, dur, vib, vol, tipo) {
   try { if (navigator.vibrate) navigator.vibrate(vib || [120, 80, 120]); } catch (e) {}
 }
 function pitidoInicio() { beep(1, 990, 0.16, [80], 0.6, 'triangle'); }
-function pitidoFin() { beep(3, 900, 0.3, [280, 110, 280, 110, 400], 0.95, 'triangle'); }
 
+/* El aviso del final, bien fuerte: dos tonos a la vez (cuadrado y diente de
+   sierra) pasados por un compresor, que es lo que hace que suene alto en el
+   altavoz pequeño del móvil aunque el volumen no esté a tope. */
+let compAviso = null;
+
+function sonidoAviso() {
+  try {
+    const ctx = prepararAudio();
+    if (!ctx) return;
+    if (!compAviso) {
+      compAviso = ctx.createDynamicsCompressor();
+      compAviso.threshold.value = -6;
+      compAviso.knee.value = 4;
+      compAviso.ratio.value = 16;
+      compAviso.attack.value = 0.002;
+      compAviso.release.value = 0.18;
+      compAviso.connect(ctx.destination);
+    }
+
+    const t0 = ctx.currentTime + 0.02;
+    for (let i = 0; i < 5; i++) {
+      const t = t0 + i * 0.21;
+      [[988, 'square', 0.5], [1319, 'sawtooth', 0.22]].forEach(function (tono) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = tono[1];
+        o.frequency.setValueAtTime(tono[0], t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(tono[2], t + 0.01);
+        g.gain.setValueAtTime(tono[2], t + 0.12);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(g); g.connect(compAviso);
+        o.start(t); o.stop(t + 0.2);
+      });
+    }
+  } catch (e) {}
+}
+
+/* El aviso no se calla solo: repite la ráfaga cada dos segundos (unas doce
+   veces) hasta que se toca el reloj o se marca la siguiente serie. */
+let avisoIv = 0, avisoVeces = 0, cierreIv = 0;
+
+function empezarAviso() {
+  pararAviso();
+  avisoVeces = 0;
+  const barra = document.getElementById('timerbar');
+  if (barra) barra.classList.add('alarm');
+  const golpe = () => {
+    sonidoAviso();
+    try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 500]); } catch (e) {}
+    avisoVeces++;
+    if (avisoVeces >= 12) pararAviso();
+  };
+  golpe();
+  avisoIv = setInterval(golpe, 1950);
+}
+
+function pararAviso() {
+  if (avisoIv) { clearInterval(avisoIv); avisoIv = 0; }
+  const barra = document.getElementById('timerbar');
+  if (barra) barra.classList.remove('alarm');
+}
+
+/* Tocar el reloj mientras suena: se calla y se queda unos segundos a la vista. */
+function silenciar() {
+  pararAviso();
+  clearTimeout(cierreIv);
+  cierreIv = setTimeout(() => { if (!T.running && T.left <= 0) cerrarTimer(true); }, 6000);
+}
+
+/* La pantalla se queda encendida todo el tiempo que se usa la app. Los
+   navegadores la sueltan al cambiar de pestaña, así que se vuelve a pedir. */
 let pantallaOn = null;
 function pedirPantalla() {
   try {
     if (!navigator.wakeLock || pantallaOn) return;
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
     navigator.wakeLock.request('screen').then(w => {
       pantallaOn = w;
       if (w.addEventListener) w.addEventListener('release', () => { pantallaOn = null; });
     }).catch(() => {});
   } catch (e) {}
 }
-function soltarPantalla() {
-  try { if (pantallaOn) { pantallaOn.release(); pantallaOn = null; } } catch (e) {}
+
+/* El móvil siempre en vertical. Un navegador normal solo deja bloquear la
+   orientación en pantalla completa (o si la app está instalada), así que se
+   pide el bloqueo y, además, la página se queda siempre con el ancho de un
+   móvil en vertical aunque el teléfono esté de lado. */
+function bloquearVertical() {
+  try {
+    const so = window.screen && screen.orientation;
+    if (so && so.lock) {
+      const p = so.lock('portrait');
+      if (p && p.catch) p.catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function pantallaCompletaVertical() {
+  const el = document.documentElement;
+  const pedir = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!pedir) { toast('Este navegador no permite la pantalla completa'); return; }
+  const despues = () => {
+    bloquearVertical();
+    toast('Pantalla completa: el móvil se queda en vertical', 3400);
+  };
+  try {
+    const r = pedir.call(el);
+    if (r && r.then) r.then(despues).catch(() => toast('No se ha podido poner en pantalla completa'));
+    else despues();
+  } catch (e) { toast('No se ha podido poner en pantalla completa'); }
 }
 
 let toastT = 0;
@@ -1273,6 +1440,7 @@ function updateProgress() {
   const barra = document.getElementById('topProgress');
   if (barra) barra.style.width = (pct * 100).toFixed(1) + '%';
 
+  actualizarPeso();
   updateTabs();
 }
 
@@ -1298,21 +1466,26 @@ function dibujarTimer() {
   setText('#tSub', T.sub || ' ');
   const anillo = document.getElementById('tRing');
   if (anillo) anillo.classList.toggle('rest', T.kind === 'rest');
+  const terminado = !T.running && T.left <= 0;
   const icono = document.getElementById('tPauseIcon');
   if (icono) {
-    icono.innerHTML = T.running
-      ? '<rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/>'
-      : '<path d="M8 5.5v13l11-6.5z"/>';
+    icono.innerHTML = terminado
+      ? '<rect x="6" y="6" width="12" height="12" rx="2.4"/>'
+      : (T.running
+        ? '<rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/>'
+        : '<path d="M8 5.5v13l11-6.5z"/>');
   }
   const pausa = document.getElementById('tPause');
-  if (pausa) pausa.setAttribute('aria-label', T.running ? 'Pausar el contador' : 'Continuar el contador');
+  if (pausa) pausa.setAttribute('aria-label', terminado ? 'Parar el aviso' : (T.running ? 'Pausar el contador' : 'Continuar el contador'));
   document.title = T.running
     ? clock(T.left) + ' · ' + (T.kind === 'rest' ? 'Descanso' : T.label)
-    : BASE_TITLE;
+    : (terminado && T.on ? T.label : BASE_TITLE);
 }
 
 function abrirTimer(kind, segundos, label, title, sub, fin) {
   clearInterval(T.iv);
+  pararAviso();
+  clearTimeout(cierreIv);
   T.kind = kind;
   T.total = segundos;
   T.label = label;
@@ -1346,8 +1519,17 @@ function terminarTimer() {
   T.left = 0;
   T.running = false;
   store.del(K_TIMER);
+
+  /* El reloj se queda a la vista avisando de que ha terminado. */
+  const finales = {
+    rest: '¡Descanso terminado!',
+    warm: '¡Calentamiento terminado!',
+    cool: '¡Enfriamiento terminado!'
+  };
+  T.label = finales[T.kind] || finales.rest;
+  T.sub = 'Toca el reloj para parar el aviso';
   dibujarTimer();
-  pitidoFin();
+  empezarAviso();
 
   if (T.kind === 'warm') {
     state.warm = true; guardar(); updateProgress();
@@ -1358,8 +1540,10 @@ function terminarTimer() {
   } else {
     toast('Descanso terminado · a por la siguiente serie', 3200);
   }
+
   const kind = T.kind;
-  setTimeout(() => { if (!T.running && T.kind === kind) cerrarTimer(true); }, 3200);
+  clearTimeout(cierreIv);
+  cierreIv = setTimeout(() => { if (!T.running && T.kind === kind) cerrarTimer(true); }, 27000);
 }
 
 function cerrarTimer(mudo) {
@@ -1368,11 +1552,13 @@ function cerrarTimer(mudo) {
   T.running = false;
   T.on = false;
   store.del(K_TIMER);
+  pararAviso();
+  clearTimeout(cierreIv);
   const barra = document.getElementById('timerbar');
   if (barra) barra.classList.remove('on');
   document.body.classList.remove('timer-on');
   document.title = BASE_TITLE;
-  soltarPantalla();
+  pedirPantalla();
   if (!mudo) toast('Contador parado');
 }
 
@@ -1388,6 +1574,12 @@ function ajustarTimer(delta) {
 
 function pausarTimer() {
   if (!T.on) return;
+  /* Si ya ha terminado y está sonando el aviso, este botón lo calla y cierra. */
+  if (!T.running && T.left <= 0) {
+    silenciar();
+    cerrarTimer(true);
+    return;
+  }
   if (T.running) {
     T.left = Math.max(0, (T.endAt - Date.now()) / 1000);
     T.running = false;
@@ -1453,6 +1645,7 @@ function accionSerie(row, act) {
     const inp = $('input[data-f="w"]', row);
     if (inp) inp.value = s.w;
     guardar();
+    actualizarPeso();
     return;
   }
 
@@ -1464,6 +1657,7 @@ function accionSerie(row, act) {
     const inp = $('input[data-f="r"]', row);
     if (inp) inp.value = s.r;
     guardar();
+    actualizarPeso();
   }
 }
 
@@ -1497,6 +1691,7 @@ function onInput(el) {
   state.sets[id][i][f] = v;
   if (el.value !== v) el.value = v;
   guardar();
+  actualizarPeso();
 }
 
 /* =========================================================
@@ -1538,33 +1733,40 @@ function modalAyuda() {
     '<h3>Cómo se usa</h3>'
     + '<p>Todo se hace desde esta pantalla y funciona sin internet. Los pesos se quedan guardados en este dispositivo.</p>'
     + '<ul class="tips">'
-    + '<li><span class="ti">1</span><div><b>Marca cada serie.</b> Al tocar el ✓ se pone sola la cuenta atrás de 60 segundos y suena cuando termina.</div></li>'
-    + '<li><span class="ti">2</span><div><b>Apunta peso y repeticiones.</b> Con los botones − y + o escribiendo el número. El peso de una serie se copia a la siguiente.</div></li>'
-    + '<li><span class="ti">3</span><div><b>Cambia de sesión</b> con las pestañas de arriba. Cada sesión guarda sus propios pesos y marcas.</div></li>'
-    + '<li><span class="ti">4</span><div><b>Al terminar</b> pulsa «Terminar sesión» para ver el resumen y apuntar el día.</div></li>'
-    + '<li><span class="ti">5</span><div><b>Toca cualquier foto</b> para verla a pantalla completa.</div></li>'
+    + '<li><span class="ti">1</span><div><b>Marca cada serie.</b> Al tocar el ✓ se pone sola la cuenta atrás de 60 segundos.</div></li>'
+    + '<li><span class="ti">2</span><div><b>El descanso avisa fuerte.</b> Cuando llega a cero suena y sigue sonando hasta que tocas el reloj o marcas la siguiente serie.</div></li>'
+    + '<li><span class="ti">3</span><div><b>Apunta peso y repeticiones.</b> Con los botones − y + o escribiendo el número. El peso de una serie se copia a la siguiente.</div></li>'
+    + '<li><span class="ti">4</span><div><b>Peso total.</b> Arriba se va sumando el peso de todas las series hechas (peso × repeticiones).</div></li>'
+    + '<li><span class="ti">5</span><div><b>La pantalla no se apaga</b> mientras la app está abierta, y el móvil se queda en vertical si lo giras.</div></li>'
+    + '<li><span class="ti">6</span><div><b>Cambia de sesión</b> con las pestañas de arriba y pulsa «Terminar sesión» para ver el resumen.</div></li>'
     + '</ul>'
-    + '<div class="modal-foot"><button class="btn btn-accent" data-a="close" type="button">Entendido</button></div>'
+    + '<p class="sub">Si al girar el móvil no consigues que se quede en vertical, este botón lo bloquea del todo (en Android).</p>'
+    + '<div class="modal-foot">'
+    + '<button class="btn btn-soft" data-a="fullscreen" type="button">Pantalla completa y vertical</button>'
+    + '<button class="btn btn-accent" data-a="close" type="button">Entendido</button>'
+    + '</div>'
   );
 }
 
 function resumenHTML() {
   const hechas = seriesHechas();
   const pct = totalSets ? Math.round(hechas / totalSets * 100) : 0;
+  const vol = volumenSesion();
   const hist = store.get(K_HIST, []);
   const proxN = ses.n % SESIONES.length + 1;
   const prox = SESIONES[proxN - 1];
 
   const filasHist = hist.slice(-5).reverse().map(h =>
-    '<li><b>' + esc(h.nombre) + '</b> · ' + esc(fechaCorta(h.t)) + '<span class="num">' + h.hechas + '/' + h.total + '</span></li>'
+    '<li><b>' + esc(h.nombre) + '</b> · ' + esc(fechaCorta(h.t))
+    + '<span class="num">' + h.hechas + '/' + h.total + (h.vol ? ' · ' + fmtNum(h.vol) + ' kg' : '') + '</span></li>'
   ).join('');
 
   return '<h3>Sesión terminada</h3>'
     + '<p class="sub">' + esc(state.last) + ' · ' + esc(ses.nombre) + '</p>'
     + '<div class="sum">'
     + '<div class="stat"><span class="k">Series</span><span class="v num">' + hechas + '<small>/' + totalSets + '</small></span></div>'
+    + '<div class="stat"><span class="k">Peso total</span><span class="v num">' + fmtNum(vol) + '<small>kg</small></span></div>'
     + '<div class="stat"><span class="k">Completado</span><span class="v num">' + pct + '<small>%</small></span></div>'
-    + '<div class="stat"><span class="k">Cinta</span><span class="v" style="font-size:.95rem">' + (state.warm ? 'Sí' : 'No') + '</span></div>'
     + '</div>'
     + '<div class="nextbox"><div><b>La próxima: sesión ' + prox.n + ' · ' + esc(prox.nombre) + '</b>'
     + '<span>' + prox.ex.length + ' ejercicios · ' + (prox.ex.length * SETS) + ' series</span></div>'
@@ -1584,7 +1786,7 @@ function terminarSesion() {
   guardar();
 
   const hist = store.get(K_HIST, []);
-  hist.push({ t: Date.now(), ses: ses.n, nombre: ses.nombre, hechas: hechas, total: totalSets });
+  hist.push({ t: Date.now(), ses: ses.n, nombre: ses.nombre, hechas: hechas, total: totalSets, vol: volumenSesion() });
   store.set(K_HIST, hist.slice(-30));
 
   updateProgress();
@@ -1766,6 +1968,10 @@ function init() {
   const saltar = document.getElementById('tSkip');
   if (saltar) saltar.addEventListener('click', () => cerrarTimer());
 
+  /* --- tocar el reloj cuando está sonando el aviso lo calla --- */
+  const barraReloj = document.getElementById('timerbar');
+  if (barraReloj) barraReloj.addEventListener('click', () => { if (avisoIv) silenciar(); });
+
   /* --- ventanas --- */
   const modalBox = document.getElementById('modalBox');
   if (modalBox) {
@@ -1777,6 +1983,7 @@ function init() {
       else if (a === 'reset') pedirReset();
       else if (a === 'reset-ok') hacerReset();
       else if (a === 'goto') { cerrarModal(); abrirSesion(Number(b.dataset.n)); }
+      else if (a === 'fullscreen') pantallaCompletaVertical();
     });
   }
   const overlay = document.getElementById('overlay');
@@ -1788,18 +1995,34 @@ function init() {
   if (lbOverlay) lbOverlay.addEventListener('click', ev => { if (ev.target === lbOverlay) cerrarFoto(); });
 
   document.addEventListener('keydown', ev => {
-    if (ev.key === 'Escape') { cerrarModal(); cerrarFoto(); }
+    if (ev.key === 'Escape') { cerrarModal(); cerrarFoto(); if (avisoIv) silenciar(); }
   });
 
-  /* --- el sonido necesita un primer toque en el móvil --- */
+  /* --- el sonido necesita un primer toque en el móvil; ese mismo toque
+         vuelve a pedir la pantalla encendida y el bloqueo en vertical --- */
   ['pointerdown', 'touchstart'].forEach(evt => {
-    try { document.addEventListener(evt, prepararAudio, { passive: true }); } catch (e) {}
+    try {
+      document.addEventListener(evt, () => { prepararAudio(); pedirPantalla(); bloquearVertical(); }, { passive: true });
+    } catch (e) {}
   });
+
+  /* --- la pantalla se queda encendida todo el rato --- */
+  pedirPantalla();
+  setInterval(pedirPantalla, 20000);
+  window.addEventListener('pageshow', pedirPantalla);
+  window.addEventListener('focus', pedirPantalla);
+
+  /* --- el móvil siempre en vertical --- */
+  bloquearVertical();
+  window.addEventListener('orientationchange', () => setTimeout(bloquearVertical, 300));
+  window.addEventListener('resize', () => setTimeout(bloquearVertical, 300));
 
   /* --- al volver a la app, el reloj sigue donde toca --- */
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
-      if (T.running) { tic(); pedirPantalla(); }
+      pedirPantalla();
+      bloquearVertical();
+      if (T.running) tic();
     }
   });
 
