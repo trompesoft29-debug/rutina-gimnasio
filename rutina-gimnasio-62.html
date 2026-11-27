@@ -437,6 +437,12 @@ footer p+p{margin-top:4px}
 #timerbar.alarm .t-ring{animation:pulsoAviso 1.05s ease-in-out infinite}
 @keyframes pulsoAviso{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 
+/* Luz roja suave en toda la pantalla mientras suena el aviso: si el móvil
+   está en silencio, se ve igualmente que el descanso ha terminado. */
+#luzAviso{position:fixed; inset:0; z-index:55; pointer-events:none; background:var(--bad); opacity:0; transition:opacity .3s}
+html.avisando #luzAviso{animation:luzAviso 1.3s ease-in-out infinite; opacity:.1}
+@keyframes luzAviso{0%,100%{opacity:.05}50%{opacity:.16}}
+
 /* =========================================================
    MODALES, FOTO Y AVISO
    ========================================================= */
@@ -564,54 +570,43 @@ body.timer-on #toast{bottom:calc(132px + var(--sab))}
 }
 /* =========================================================
    SI SE GIRA EL MÓVIL
-   El iPhone no deja a una página web bloquear la orientación, así que
-   cuando se pone de lado la app pide volver a vertical en vez de
-   cambiar ella a horizontal. Si se elige «seguir así», el contenido se
-   queda con el ancho de un móvil en vertical, centrado.
+   El iPhone no deja a una página web bloquear la orientación. Lo que sí
+   se puede hacer es que la app NO cambie de forma: cuando el móvil se
+   pone de lado, el contenido sigue con el ancho de un móvil en vertical,
+   centrado, y se puede seguir usando igual. No tapa nada ni avisa.
+   (Para que el iPhone no gire nunca: bloqueo de orientación del Centro
+   de Control.)
    ========================================================= */
-.gira-pantalla{
-  display:none; position:fixed; inset:0; z-index:95;
-  place-items:center; padding:26px; text-align:center;
-  background:var(--bg);
-}
-html[data-giro="h"] .gira-pantalla{display:grid}
-/* Se enseña al instante en cuanto el móvil se pone de lado, sin esperar a
-   que el navegador avise del giro. */
-@media (orientation:landscape) and (max-height:620px) and (pointer:coarse){
-  .gira-pantalla{display:grid}
-  html[data-giro="v"] .gira-pantalla{display:none}
-}
-.gira-caja{max-width:330px; display:flex; flex-direction:column; align-items:center; gap:10px}
-.gira-ico{
-  width:78px; height:78px; border-radius:22px; display:grid; place-items:center;
-  background:var(--soft); color:var(--accent); margin-bottom:6px; box-shadow:var(--shadow);
-}
-.gira-ico svg{width:40px; height:40px}
-.gira-caja b{font-size:1.22rem; letter-spacing:-.02em}
-.gira-caja span{font-size:.9rem; color:var(--ink2); line-height:1.45}
-.gira-caja .btn{margin-top:10px}
-@media (orientation:landscape) and (max-height:620px){
-  .wrap{max-width:470px}
-  .hero{grid-template-columns:1fr; gap:0}
-  .ring{display:none}
-  .ex-in{grid-template-columns:1fr}
-  .ex-media{height:min(46vw,200px); aspect-ratio:auto; margin:0; border-radius:0; box-shadow:none}
-  .ex-body{padding:13px 14px 15px}
-  .movcard{display:flex; flex-direction:column; gap:12px; padding:14px 15px 15px}
-  .mov-media{height:min(46vw,200px); aspect-ratio:auto; align-self:auto}
-  .sets-head,.setrow{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 50px}
-  .sestabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:4px}
-  .sestabs button{justify-content:center; padding:8px 3px; font-size:.8rem}
-  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
+html.girado .wrap{max-width:470px}
+html.girado body{font-size:16px}
+html.girado .hero{grid-template-columns:1fr; gap:0}
+html.girado .ring{display:none}
+html.girado .ex-in{grid-template-columns:1fr}
+html.girado .ex-media{height:min(46vw,200px); aspect-ratio:auto; margin:0; border-radius:0; box-shadow:none}
+html.girado .ex-body{padding:13px 14px 15px}
+html.girado .movcard{display:flex; flex-direction:column; gap:12px; padding:14px 15px 15px}
+html.girado .mov-media{height:min(46vw,200px); aspect-ratio:auto; align-self:auto}
+html.girado .sets-head,html.girado .setrow{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 50px}
+html.girado .setrow{padding:5px 5px 5px 5px}
+html.girado .step{height:48px}
+html.girado .step button{width:31px; font-size:1.28rem}
+html.girado .step input,html.girado .mfield input{font-size:17px}
+html.girado .set-check{width:48px; height:50px}
+html.girado .sestabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:4px}
+html.girado .sestabs button{justify-content:center; padding:8px 3px; font-size:.8rem}
+html.girado .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.girado .stat{padding:9px 9px}
+html.girado .stat .k{font-size:.57rem; letter-spacing:.05em}
+html.girado .stat .v{font-size:1rem}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.001s !important; animation-duration:.001s !important}
   html{scroll-behavior:auto}
+  html.avisando #luzAviso{animation-name:none; opacity:.12}
 }
 @media print{
   body{background:#fff; color:#000; padding:0}
   body::before{display:none}
-  .topbar,#timerbar,#toast,.overlay,.jump,.gira-pantalla,.finish .btn,.iconbtn,.mov-actions,.sestabs,#sec1 .mov-media,#sec3 .mov-media{display:none !important}
+  .topbar,#timerbar,#toast,.overlay,.jump,#luzAviso,.finish .btn,.iconbtn,.mov-actions,.sestabs,#sec1 .mov-media,#sec3 .mov-media{display:none !important}
   .hero{background:#0b4066 !important; box-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact}
   .ex,.movcard,.hero{break-inside:avoid; box-shadow:none}
   .step button{display:none}
@@ -793,21 +788,7 @@ html[data-giro="h"] .gira-pantalla{display:grid}
   </footer>
 </main>
 
-<div class="gira-pantalla" id="giraPantalla" role="alertdialog" aria-labelledby="giraTit">
-  <div class="gira-caja">
-    <span class="gira-ico" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3.5" y="9" width="11.5" height="12.5" rx="2"/>
-        <path d="M8 19h2.5"/>
-        <path d="M19.5 13.5V3.5"/>
-        <path d="m16.8 6.2 2.7-2.7 2.7 2.7"/>
-      </svg>
-    </span>
-    <b id="giraTit">Pon el móvil en vertical</b>
-    <span>La app está pensada para usarla así, de pie y con una mano.</span>
-    <button class="btn btn-line" id="giraSeguir" type="button">Seguir así</button>
-  </div>
-</div>
+<div id="luzAviso" aria-hidden="true"></div>
 
 <div id="timerbar" aria-live="polite">
   <div class="timer-in">
@@ -1240,6 +1221,9 @@ function crearAvisoAudio() {
 
 /* Se llama en cada toque de la pantalla: deja el sonido desbloqueado. */
 function desbloquearAudio() {
+  /* Se pide el modo "playback" dentro del toque: es lo que hace que el
+     iPhone deje sonar la app aunque el interruptor de silencio esté puesto. */
+  sesionDeAudio('playback');
   const ctx = prepararAudio();
   if (ctx) {
     try {
@@ -1254,12 +1238,20 @@ function desbloquearAudio() {
   }
   const a = crearAvisoAudio();
   if (a && !avisoDesbloqueado) {
+    /* Se reproduce un momento muy bajito: iOS solo da permiso para sonar
+       después de una reproducción de verdad dentro de un toque. */
     try {
-      a.volume = 0;
+      a.volume = 0.08;
+      a.currentTime = 0;
+      const soltar = () => {
+        try { a.pause(); a.currentTime = 0; a.volume = 1; } catch (e) {}
+        avisoDesbloqueado = true;
+      };
       const p = a.play();
       if (p && p.then) {
-        p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; avisoDesbloqueado = true; })
-         .catch(() => { a.volume = 1; });
+        p.then(() => setTimeout(soltar, 140)).catch(() => { try { a.volume = 1; } catch (e) {} });
+      } else {
+        setTimeout(soltar, 140);
       }
     } catch (e) { try { a.volume = 1; } catch (e2) {} }
   }
@@ -1269,22 +1261,24 @@ function vibrarAviso() {
   try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 500]); } catch (e) {}
 }
 
-/* El aviso no se calla solo: repite la ráfaga (unas doce veces, unos 23
-   segundos) hasta que se toca el reloj o se marca la siguiente serie. */
-let avisoIv = 0, avisoVeces = 0, cierreIv = 0;
+/* El aviso no se calla solo: repite la ráfaga hasta que se toca el reloj o se
+   marca la siguiente serie (16 veces, unos 31 segundos). */
+let avisoIv = 0, avisoVeces = 0, cierreIv = 0, pruebaIv = 0;
 
 function empezarAviso() {
   pararAviso();
   avisoVeces = 0;
-  /* "transient": suena aunque el interruptor de silencio esté puesto, para
-     un momento la música que se esté oyendo y la reanuda al terminar. */
-  sesionDeAudio('transient');
+  /* "playback": suena aunque el interruptor de silencio del iPhone esté
+     puesto. Al terminar se devuelve el audio a su modo normal. */
+  sesionDeAudio('playback');
   const barra = document.getElementById('timerbar');
   if (barra) barra.classList.add('alarm');
+  document.documentElement.classList.add('avisando');
   vibrarAviso();
 
-  /* Primero el tono incrustado, que es el que suena seguro en el iPhone.
-     Si el navegador no lo deja, se tira del sonido del propio navegador. */
+  /* Se lanzan los dos sonidos a la vez: el tono incrustado (el que suena en
+     el iPhone) y el del propio navegador, por si uno de los dos falla. */
+  sonidoAviso();
   avisoMediaOn = false;
   const a = crearAvisoAudio();
   if (a) {
@@ -1292,18 +1286,16 @@ function empezarAviso() {
       a.volume = 1;
       a.currentTime = 0;
       const p = a.play();
-      if (p && p.then) p.then(() => { avisoMediaOn = true; }).catch(() => { sonidoAviso(); });
+      if (p && p.then) p.then(() => { avisoMediaOn = true; }).catch(() => {});
       else avisoMediaOn = true;
-    } catch (e) { sonidoAviso(); }
-  } else {
-    sonidoAviso();
+    } catch (e) {}
   }
 
   avisoIv = setInterval(() => {
     avisoVeces++;
     vibrarAviso();
     if (!avisoMediaOn) sonidoAviso();
-    if (avisoVeces >= 12) pararAviso();
+    if (avisoVeces >= 16) pararAviso();
   }, 1950);
 }
 
@@ -1313,10 +1305,30 @@ function pararAviso() {
     try { avisoAudio.pause(); avisoAudio.currentTime = 0; } catch (e) {}
   }
   avisoMediaOn = false;
-  /* Se devuelve el audio al modo normal para que la música siga sonando. */
-  sesionDeAudio('auto');
+  document.documentElement.classList.remove('avisando');
   const barra = document.getElementById('timerbar');
   if (barra) barra.classList.remove('alarm');
+}
+
+/* Botón «Probar el aviso»: suena al momento, dentro de un toque, así se
+   comprueba en el propio iPhone que el sonido sale. */
+function probarAviso() {
+  sesionDeAudio('playback');
+  const a = crearAvisoAudio();
+  if (a) {
+    try {
+      a.volume = 1;
+      a.currentTime = 0;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+  sonidoAviso();
+  toast('Así suena el aviso. Si no lo oyes, sube el volumen con los botones del lado.', 3600);
+  clearTimeout(pruebaIv);
+  pruebaIv = setTimeout(() => {
+    if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
+  }, 2800);
 }
 
 /* Tocar el reloj mientras suena: se calla y se queda unos segundos a la vista. */
@@ -1354,19 +1366,17 @@ function bloquearVertical() {
   } catch (e) {}
 }
 
-/* En el iPhone no hay manera de bloquear la orientación desde una página web.
-   Así que, cuando el móvil se pone de lado, la app no cambia a horizontal:
-   tapa la pantalla con un aviso para volver a vertical (se puede saltar). */
-let giroIgnorado = false;
-
+/* El iPhone no deja bloquear la orientación desde una página web. Lo que sí
+   se puede hacer es que la app no cambie de forma: cuando el móvil se pone de
+   lado, el contenido se queda con el ancho de un móvil en vertical, centrado,
+   sin tapar nada ni pedir que lo gires. */
 function revisarGiro() {
   try {
     const movil = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
-    const apaisado = window.innerWidth > window.innerHeight;
+    /* Con margen: si solo se abre el teclado, el ancho y el alto se parecen. */
+    const apaisado = window.innerWidth > window.innerHeight * 1.2;
     const bajo = window.innerHeight <= 620;
-    const tapar = apaisado && bajo && movil && !giroIgnorado;
-    document.documentElement.setAttribute('data-giro', tapar ? 'h' : 'v');
-    if (!apaisado) giroIgnorado = false;
+    document.documentElement.classList.toggle('girado', apaisado && bajo && movil);
   } catch (e) {}
 }
 
@@ -1875,12 +1885,14 @@ function modalAyuda() {
     + '<li><span class="ti">3</span><div><b>Apunta peso y repeticiones.</b> Con los botones − y + o escribiendo el número. El peso de una serie se copia a la siguiente.</div></li>'
     + '<li><span class="ti">4</span><div><b>Peso total.</b> Arriba se va sumando el peso de todas las series hechas (peso × repeticiones).</div></li>'
     + '<li><span class="ti">5</span><div><b>La pantalla no se apaga</b> mientras la app está abierta.</div></li>'
-    + '<li><span class="ti">6</span><div><b>Si giras el móvil</b>, la app te pide volver a vertical. En el iPhone, para que no gire nunca, activa el bloqueo de orientación en el Centro de Control.</div></li>'
+    + '<li><span class="ti">6</span><div><b>Si el móvil se gira</b>, la app sigue igual, sin cambiar de forma. Para que el iPhone no gire nunca, activa el bloqueo de orientación en el Centro de Control.</div></li>'
     + '<li><span class="ti">7</span><div><b>Cambia de sesión</b> con las pestañas de arriba y pulsa «Terminar sesión» para ver el resumen.</div></li>'
     + '</ul>'
-    + (puedeCompleto ? '<p class="sub">En Android, este botón pone la app a pantalla completa y bloquea del todo el giro.</p>' : '')
+    + '<p class="sub">Pulsa «Probar el aviso» para oír ahora cómo suena el final del descanso.</p>'
+    + (puedeCompleto ? '<p class="sub">En Android, «Pantalla completa» bloquea del todo el giro.</p>' : '')
     + '<div class="modal-foot">'
-    + (puedeCompleto ? '<button class="btn btn-soft" data-a="fullscreen" type="button">Pantalla completa y vertical</button>' : '')
+    + '<button class="btn btn-soft" data-a="probar" type="button">Probar el aviso</button>'
+    + (puedeCompleto ? '<button class="btn btn-soft" data-a="fullscreen" type="button">Pantalla completa</button>' : '')
     + '<button class="btn btn-accent" data-a="close" type="button">Entendido</button>'
     + '</div>'
   );
@@ -2122,6 +2134,7 @@ function init() {
       else if (a === 'reset-ok') hacerReset();
       else if (a === 'goto') { cerrarModal(); abrirSesion(Number(b.dataset.n)); }
       else if (a === 'fullscreen') pantallaCompletaVertical();
+      else if (a === 'probar') probarAviso();
     });
   }
   const overlay = document.getElementById('overlay');
@@ -2158,9 +2171,7 @@ function init() {
   /* --- el móvil siempre en vertical --- */
   bloquearVertical();
   revisarGiro();
-  const giraSeguir = document.getElementById('giraSeguir');
-  if (giraSeguir) giraSeguir.addEventListener('click', () => { giroIgnorado = true; revisarGiro(); });
-  const alGirar = () => { setTimeout(() => { bloquearVertical(); revisarGiro(); }, 250); };
+  const alGirar = () => { revisarGiro(); setTimeout(() => { bloquearVertical(); revisarGiro(); }, 220); };
   window.addEventListener('orientationchange', alGirar);
   window.addEventListener('resize', alGirar);
   if (window.visualViewport) {
