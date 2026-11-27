@@ -471,11 +471,18 @@ html.avisando #luzAviso{animation:luzAviso 1.3s ease-in-out infinite; opacity:.1
 .modal .btn{min-height:44px}
 .hlist{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:6px}
 .hlist li{
-  display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px;
+  display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border-radius:10px;
   background:var(--surface2); font-size:.82rem; color:var(--ink2);
 }
 .hlist li b{color:var(--ink); font-weight:750}
 .hlist li span{margin-left:auto; font-weight:730; color:var(--ink); white-space:nowrap}
+.hist-datos{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px}
+.hlist li .hist-fecha{margin-left:0; font-size:.72rem; color:var(--ink3); font-weight:600; white-space:normal}
+/* Lista del historial, agrupada por semanas */
+.hist{max-height:38vh; overflow:auto; margin-top:4px; padding-right:2px; -webkit-overflow-scrolling:touch}
+.hist-grupo{margin-top:10px}
+.hist-tit{font-size:.66rem; letter-spacing:.09em; text-transform:uppercase; color:var(--ink3); font-weight:800; margin:0 4px 2px}
+.hist .hlist{margin-top:0}
 .tips{list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:9px}
 .tips li{display:flex; gap:9px; font-size:.86rem; color:var(--ink2)}
 .tips b{color:var(--ink); font-weight:720}
@@ -555,6 +562,7 @@ body.timer-on #toast{bottom:calc(132px + var(--sab))}
   .brand-mark{width:36px; height:36px; border-radius:10px}
   .iconbtn{width:38px; height:38px}
   .topbar-in{gap:4px}
+  .hist{max-height:44vh}
   .stats{gap:6px}
   .stat{padding:9px 9px}
   .stat .k{font-size:.57rem; letter-spacing:.05em}
@@ -567,6 +575,10 @@ body.timer-on #toast{bottom:calc(132px + var(--sab))}
   .t-actions .iconbtn{width:100%; max-width:none; flex:1 1 0}
   .t-ring{width:56px; height:56px}
   .t-time{font-size:.9rem}
+}
+/* En móviles muy estrechos, solo el símbolo de la app */
+@media (max-width:380px){
+  .brand-txt{display:none}
 }
 /* =========================================================
    SI SE GIRA EL MÓVIL
@@ -626,6 +638,9 @@ html.girado .stat .v{font-size:1rem}
     </div>
     <button class="iconbtn" id="themeBtn" type="button" aria-label="Cambiar entre claro y oscuro" title="Claro / oscuro">
       <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button class="iconbtn" id="histBtn" type="button" aria-label="Historial y estadísticas" title="Historial">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3.5-4.5 3 2.5L20 6"/></svg>
     </button>
     <button class="iconbtn" id="helpBtn" type="button" aria-label="Cómo se usa la app" title="Cómo se usa">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4 2.5c-.8.4-1.2 1-1.2 1.9v.3"/><path d="M12 17.2h.01"/></svg>
@@ -834,6 +849,7 @@ html.girado .stat .v{font-size:1rem}
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
 
 <script>
 'use strict';
@@ -964,6 +980,7 @@ const K_SES = 'rutina62.sesion';
 const K_TEMA = 'rutina62.tema';
 const K_HIST = 'rutina62.historial';
 const K_TIMER = 'rutina62.temporizador';
+const K_SEMANA = 'rutina62.semana';
 const claveSesion = n => 'rutina62.v3.sesion' + n;
 const CLAVES_ANTIGUAS = { 1: 'rutina62.sesion1.v2', 2: 'rutina62.sesion2.v1', 3: 'rutina62.sesion3.v1' };
 
@@ -983,6 +1000,43 @@ const rangoCorto = e => e.min + (e.max !== e.min ? '-' + e.max : '');
 const fechaLarga = () => new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
 const fechaCorta = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 
+/* ---------- fechas y semanas ---------- */
+const dosCifras = n => String(n).padStart(2, '0');
+const fechaISO = d => d.getFullYear() + '-' + dosCifras(d.getMonth() + 1) + '-' + dosCifras(d.getDate());
+
+/* Semana ISO, que empieza en lunes: por ejemplo "2026-W48". */
+function isoWeek(d) {
+  const fecha = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dia = (fecha.getUTCDay() + 6) % 7;             // lunes = 0
+  fecha.setUTCDate(fecha.getUTCDate() - dia + 3);      // jueves de esa semana
+  const primerJueves = new Date(Date.UTC(fecha.getUTCFullYear(), 0, 4));
+  const primerDia = (primerJueves.getUTCDay() + 6) % 7;
+  primerJueves.setUTCDate(primerJueves.getUTCDate() - primerDia + 3);
+  const semana = 1 + Math.round((fecha - primerJueves) / (7 * 86400000));
+  return fecha.getUTCFullYear() + '-W' + dosCifras(semana);
+}
+
+function lunesDe(d) {
+  const x = new Date(d.getTime());
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+
+function diaTexto(t) {
+  return new Date(t).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' });
+}
+
+function semanaTexto(t) {
+  const l = lunesDe(new Date(t));
+  const dom = new Date(l.getTime());
+  dom.setDate(dom.getDate() + 6);
+  const m1 = l.toLocaleDateString('es-ES', { month: 'short' });
+  const m2 = dom.toLocaleDateString('es-ES', { month: 'short' });
+  if (m1 === m2) return 'Semana del ' + l.getDate() + ' al ' + dom.getDate() + ' de ' + m1;
+  return 'Semana del ' + l.getDate() + ' de ' + m1 + ' al ' + dom.getDate() + ' de ' + m2;
+}
+
 function setText(sel, txt) { const el = $(sel); if (el) el.textContent = txt; }
 function toggleClass(sel, cls, on) { const el = $(sel); if (el) el.classList.toggle(cls, !!on); }
 
@@ -996,6 +1050,59 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
+
+/* =========================================================
+   3.b EL HISTORIAL: cada sesión apuntada con su fecha
+   ========================================================= */
+function normalizarEntrada(x) {
+  if (!x || typeof x !== 'object') return null;
+  const t = Number(x.t) || (x.fecha ? Date.parse(x.fecha) : 0) || Date.now();
+  const d = new Date(t);
+  return {
+    t: t,
+    dia: typeof x.dia === 'string' ? x.dia : fechaISO(d),
+    semana: typeof x.semana === 'string' ? x.semana : isoWeek(d),
+    ses: Number(x.ses) || 0,
+    nombre: String(x.nombre || ''),
+    hechas: Number(x.hechas) || 0,
+    total: Number(x.total) || 0,
+    vol: Number(x.vol) || 0,
+    warm: !!x.warm,
+    cool: !!x.cool,
+    detalle: Array.isArray(x.detalle) ? x.detalle : null
+  };
+}
+
+function cargarHistorial() {
+  const raw = store.get(K_HIST, []);
+  if (!Array.isArray(raw)) return [];
+  const limpio = raw.map(normalizarEntrada).filter(Boolean);
+  limpio.sort((a, b) => a.t - b.t);
+  return limpio;
+}
+
+function guardarHistorial(lista) {
+  store.set(K_HIST, lista.slice(-300));
+}
+
+function resumenSemana(hist, semana) {
+  const del = hist.filter(h => h.semana === semana);
+  const sesiones = {};
+  del.forEach(h => { sesiones[h.ses] = true; });
+  return {
+    sesiones: Object.keys(sesiones).length,
+    series: del.reduce((n, h) => n + h.hechas, 0),
+    vol: del.reduce((n, h) => n + h.vol, 0)
+  };
+}
+
+function resumenTotal(hist) {
+  return {
+    sesiones: hist.length,
+    series: hist.reduce((n, h) => n + h.hechas, 0),
+    vol: hist.reduce((n, h) => n + h.vol, 0)
+  };
+}
 
 /* =========================================================
    3. ESTADO DE LA SESIÓN ABIERTA
@@ -1104,6 +1211,84 @@ function actualizarPeso() {
 function sesionCompleta(s) {
   const st = cargarEstado(s);
   return s.ex.every(e => st.sets[e.id].every(x => x.d));
+}
+
+/* ---------------------------------------------------------
+   Apuntar la sesión en el historial (con la fecha de hoy)
+   --------------------------------------------------------- */
+function registrarSesion() {
+  const hechas = seriesHechas();
+  if (!hechas) return false;
+
+  const ahora = new Date();
+  const dia = fechaISO(ahora);
+  const hist = cargarHistorial();
+  const detalle = ses.ex.map(e => ({
+    id: e.id,
+    nombre: e.name,
+    series: state.sets[e.id].map(s => ({ w: s.w, r: s.r, d: !!s.d }))
+  }));
+
+  const entrada = {
+    t: ahora.getTime(),
+    dia: dia,
+    semana: isoWeek(ahora),
+    ses: ses.n,
+    nombre: ses.nombre,
+    hechas: hechas,
+    total: totalSets,
+    vol: volumenSesion(),
+    warm: !!state.warm,
+    cool: !!state.cool,
+    detalle: detalle
+  };
+
+  /* Si ese mismo día ya se apuntó esa sesión, se actualiza en vez de repetir. */
+  const i = hist.findIndex(h => h.dia === dia && h.ses === ses.n);
+  if (i >= 0) hist[i] = entrada; else hist.push(entrada);
+  guardarHistorial(hist);
+
+  state.last = fechaLarga();
+  guardar();
+  return true;
+}
+
+/* ---------------------------------------------------------
+   Semana nueva: se quedan los pesos y se vacían las marcas
+   --------------------------------------------------------- */
+function iniciarSemanaNueva(nueva) {
+  let habiaDatos = false;
+  SESIONES.forEach(s => {
+    const viejo = cargarEstado(s);
+    const nuevo = estadoVacio(s);
+    s.ex.forEach(e => {
+      nuevo.m[e.id] = viejo.m[e.id] || '';
+      const viejas = viejo.sets[e.id] || [];
+      nuevo.sets[e.id] = Array.from({ length: SETS }, (_, i) => {
+        const v = viejas[i] || {};
+        if (v.w || v.r || v.d) habiaDatos = true;
+        return {
+          w: v.w == null ? '' : String(v.w),
+          r: v.r == null ? '' : String(v.r),
+          d: false
+        };
+      });
+    });
+    nuevo.warm = false;
+    nuevo.cool = false;
+    nuevo.last = viejo.last || '';
+    store.set(claveSesion(s.n), nuevo);
+  });
+  store.set(K_SEMANA, nueva);
+  return habiaDatos;
+}
+
+function comprobarSemana() {
+  const ahora = isoWeek(new Date());
+  const guardada = store.get(K_SEMANA, null);
+  if (!guardada) { store.set(K_SEMANA, ahora); return false; }
+  if (guardada === ahora) return false;
+  return iniciarSemanaNueva(ahora);
 }
 
 /* =========================================================
@@ -1772,7 +1957,12 @@ function accionSerie(row, act) {
       }
       const esUltima = i === SETS - 1 && e.id === ses.ex[ses.ex.length - 1].id;
       if (state.sets[id].every(x => x.d)) toast(e.name + ' · ejercicio completado');
-      if (esUltima) {
+      if (seriesHechas() >= totalSets) {
+        /* La sesión está entera: se apunta sola en el historial con la fecha. */
+        registrarSesion();
+        updateProgress();
+        toast('¡Sesión completa! Ya está apuntada en el historial', 3600);
+      } else if (esUltima) {
         toast('Has terminado todas las series. ¡A por el enfriamiento!', 3400);
       } else {
         const falta = state.sets[id].findIndex((x, k) => k > i && !x.d);
@@ -1838,6 +2028,8 @@ function onInput(el) {
   if (el.value !== v) el.value = v;
   guardar();
   actualizarPeso();
+  /* Si la sesión ya estaba apuntada, se corrige el peso total del historial. */
+  if (seriesHechas() >= totalSets) registrarSesion();
 }
 
 /* =========================================================
@@ -1876,6 +2068,7 @@ function cerrarModal() {
 
 function modalAyuda() {
   const puedeCompleto = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  const sem = isoWeek(new Date());
   abrirModal(
     '<h3>Cómo se usa</h3>'
     + '<p>Todo se hace desde esta pantalla y funciona sin internet. Los pesos se quedan guardados en este dispositivo.</p>'
@@ -1883,15 +2076,16 @@ function modalAyuda() {
     + '<li><span class="ti">1</span><div><b>Marca cada serie.</b> Al tocar el ✓ se pone sola la cuenta atrás de 60 segundos.</div></li>'
     + '<li><span class="ti">2</span><div><b>El descanso avisa fuerte.</b> Cuando llega a cero suena y sigue sonando hasta que tocas el reloj o marcas la siguiente serie.</div></li>'
     + '<li><span class="ti">3</span><div><b>Apunta peso y repeticiones.</b> Con los botones − y + o escribiendo el número. El peso de una serie se copia a la siguiente.</div></li>'
-    + '<li><span class="ti">4</span><div><b>Peso total.</b> Arriba se va sumando el peso de todas las series hechas (peso × repeticiones).</div></li>'
-    + '<li><span class="ti">5</span><div><b>La pantalla no se apaga</b> mientras la app está abierta.</div></li>'
-    + '<li><span class="ti">6</span><div><b>Si el móvil se gira</b>, la app sigue igual, sin cambiar de forma. Para que el iPhone no gire nunca, activa el bloqueo de orientación en el Centro de Control.</div></li>'
-    + '<li><span class="ti">7</span><div><b>Cambia de sesión</b> con las pestañas de arriba y pulsa «Terminar sesión» para ver el resumen.</div></li>'
+    + '<li><span class="ti">4</span><div><b>Al marcar todas las series</b> la sesión se apunta sola en el historial, con la fecha de hoy y el peso total.</div></li>'
+    + '<li><span class="ti">5</span><div><b>Semana nueva.</b> Cada lunes la app se prepara sola: deja puestos los pesos y repeticiones de la semana pasada y vacía las marcas. Solo hay que ir dando al ✓.</div></li>'
+    + '<li><span class="ti">6</span><div><b>Historial</b> (el icono del gráfico, arriba): sesiones por semana, series y peso, y los botones para <b>exportar e importar</b> todos los datos en un archivo JSON.</div></li>'
+    + '<li><span class="ti">7</span><div><b>La pantalla no se apaga</b> mientras la app está abierta. Si el móvil se gira, la app sigue igual; para que el iPhone no gire nunca, bloqueo de orientación del Centro de Control.</div></li>'
     + '</ul>'
-    + '<p class="sub">Pulsa «Probar el aviso» para oír ahora cómo suena el final del descanso.</p>'
+    + '<p class="sub">Semana actual: <b>' + esc(sem) + '</b>. Pulsa «Probar el aviso» para oír cómo suena el final del descanso.</p>'
     + (puedeCompleto ? '<p class="sub">En Android, «Pantalla completa» bloquea del todo el giro.</p>' : '')
     + '<div class="modal-foot">'
     + '<button class="btn btn-soft" data-a="probar" type="button">Probar el aviso</button>'
+    + '<button class="btn btn-soft" data-a="historial" type="button">Historial</button>'
     + (puedeCompleto ? '<button class="btn btn-soft" data-a="fullscreen" type="button">Pantalla completa</button>' : '')
     + '<button class="btn btn-accent" data-a="close" type="button">Entendido</button>'
     + '</div>'
@@ -1902,17 +2096,18 @@ function resumenHTML() {
   const hechas = seriesHechas();
   const pct = totalSets ? Math.round(hechas / totalSets * 100) : 0;
   const vol = volumenSesion();
-  const hist = store.get(K_HIST, []);
+  const hist = cargarHistorial();
   const proxN = ses.n % SESIONES.length + 1;
   const prox = SESIONES[proxN - 1];
 
   const filasHist = hist.slice(-5).reverse().map(h =>
-    '<li><b>' + esc(h.nombre) + '</b> · ' + esc(fechaCorta(h.t))
+    '<li><div class="hist-datos"><b>' + esc(h.nombre) + '</b>'
+    + '<span class="hist-fecha">' + esc(fechaCorta(h.t)) + '</span></div>'
     + '<span class="num">' + h.hechas + '/' + h.total + (h.vol ? ' · ' + fmtNum(h.vol) + ' kg' : '') + '</span></li>'
   ).join('');
 
   return '<h3>Sesión terminada</h3>'
-    + '<p class="sub">' + esc(state.last) + ' · ' + esc(ses.nombre) + '</p>'
+    + '<p class="sub">' + esc(state.last) + ' · ' + esc(ses.nombre) + ' · apuntada en el historial</p>'
     + '<div class="sum">'
     + '<div class="stat"><span class="k">Series</span><span class="v num">' + hechas + '<small>/' + totalSets + '</small></span></div>'
     + '<div class="stat"><span class="k">Peso total</span><span class="v num">' + fmtNum(vol) + '<small>kg</small></span></div>'
@@ -1924,6 +2119,7 @@ function resumenHTML() {
     + (filasHist ? '<p style="margin-top:14px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--ink3)">Últimas sesiones</p><ul class="hlist">' + filasHist + '</ul>' : '')
     + '<div class="modal-foot">'
     + '<button class="btn btn-line" data-a="reset" type="button">Empezar de cero</button>'
+    + '<button class="btn btn-soft" data-a="historial" type="button">Historial</button>'
     + '<button class="btn btn-accent" data-a="close" type="button">Cerrar</button>'
     + '</div>';
 }
@@ -1931,16 +2127,199 @@ function resumenHTML() {
 function terminarSesion() {
   const hechas = seriesHechas();
   if (!hechas) { toast('Marca al menos una serie antes de terminar'); return; }
-
-  state.last = fechaLarga();
-  guardar();
-
-  const hist = store.get(K_HIST, []);
-  hist.push({ t: Date.now(), ses: ses.n, nombre: ses.nombre, hechas: hechas, total: totalSets, vol: volumenSesion() });
-  store.set(K_HIST, hist.slice(-30));
-
+  registrarSesion();
   updateProgress();
   abrirModal(resumenHTML());
+}
+
+/* =========================================================
+   HISTORIAL, ESTADÍSTICAS Y COPIA DE SEGURIDAD
+   ========================================================= */
+function modalHistorial() {
+  const hist = cargarHistorial();
+  const sem = isoWeek(new Date());
+  const esta = resumenSemana(hist, sem);
+  const total = resumenTotal(hist);
+
+  let lista;
+  if (!hist.length) {
+    lista = '<p class="sub" style="margin-top:12px">Todavía no hay sesiones apuntadas. En cuanto marques todas las series de una sesión, se apuntará aquí con su fecha.</p>';
+  } else {
+    /* Se agrupan por semanas, de la más reciente a la más antigua. */
+    const grupos = [];
+    hist.slice().reverse().forEach(h => {
+      const ultimo = grupos[grupos.length - 1];
+      if (ultimo && ultimo.semana === h.semana) ultimo.items.push(h);
+      else grupos.push({ semana: h.semana, t: h.t, items: [h] });
+    });
+    lista = '<div class="hist">' + grupos.map(g =>
+      '<div class="hist-grupo">'
+      + '<div class="hist-tit">' + esc(semanaTexto(g.t)) + '</div>'
+      + '<ul class="hlist">' + g.items.map(h =>
+        '<li><div class="hist-datos"><b>' + esc(h.nombre) + '</b>'
+        + '<span class="hist-fecha">' + esc(diaTexto(h.t)) + '</span></div>'
+        + '<span class="num">' + h.hechas + '/' + h.total + ' · ' + fmtNum(h.vol) + ' kg</span></li>'
+      ).join('') + '</ul>'
+      + '</div>'
+    ).join('') + '</div>';
+  }
+
+  abrirModal(
+    '<h3>Historial</h3>'
+    + '<p class="sub">Sesiones apuntadas por fecha</p>'
+    + '<div class="sum">'
+    + '<div class="stat"><span class="k">Esta semana</span><span class="v num">' + esta.sesiones + '<small>/' + SESIONES.length + '</small></span></div>'
+    + '<div class="stat"><span class="k">Series</span><span class="v num">' + esta.series + '</span></div>'
+    + '<div class="stat"><span class="k">Peso total</span><span class="v num">' + fmtNum(esta.vol) + '<small>kg</small></span></div>'
+    + '</div>'
+    + '<p class="sub">En total: <b>' + total.sesiones + '</b> sesiones · <b>' + total.series + '</b> series · <b>' + fmtNum(total.vol) + ' kg</b></p>'
+    + lista
+    + '<div class="modal-foot">'
+    + '<button class="btn btn-soft" data-a="exportar" type="button">Exportar</button>'
+    + '<button class="btn btn-soft" data-a="importar" type="button">Importar</button>'
+    + '<button class="btn btn-accent" data-a="close" type="button">Cerrar</button>'
+    + '</div>'
+  );
+}
+
+function datosExportables() {
+  return {
+    app: 'Rutina 62',
+    version: 2,
+    exportado: new Date().toISOString(),
+    semana: store.get(K_SEMANA, null),
+    historial: cargarHistorial(),
+    sesiones: SESIONES.map(s => ({ n: s.n, nombre: s.nombre, estado: cargarEstado(s) })),
+    ajustes: { tema: store.get(K_TEMA, 'light'), sesion: si }
+  };
+}
+
+function exportarJSON() {
+  const texto = JSON.stringify(datosExportables(), null, 2);
+  const nombre = 'rutina-62-' + fechaISO(new Date()) + '.json';
+
+  /* En el iPhone, lo más cómodo es el menú de compartir (guardar en Archivos,
+     mandarlo por correo...). Si no está, se descarga como siempre. */
+  try {
+    const archivo = new File([texto], nombre, { type: 'application/json' });
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [archivo] })) {
+      navigator.share({ files: [archivo], title: 'Rutina 62', text: 'Datos de la rutina de gimnasio' })
+        .then(() => toast('Archivo listo para guardar o enviar', 3200))
+        .catch(() => {});
+      return;
+    }
+  } catch (e) {}
+
+  try {
+    const blob = new Blob([texto], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 3000);
+    toast('Archivo descargado: ' + nombre, 3600);
+  } catch (e) {
+    toast('Este navegador no deja guardar el archivo');
+  }
+}
+
+let pendienteImport = null;
+
+function pedirImportar() {
+  const inp = document.getElementById('fileImport');
+  if (inp) { inp.value = ''; inp.click(); }
+}
+
+function onFileImport(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const lector = new FileReader();
+  lector.onload = () => {
+    let datos = null;
+    try { datos = JSON.parse(String(lector.result || '')); } catch (e) { datos = null; }
+    if (!datos || typeof datos !== 'object' || !Array.isArray(datos.historial)) {
+      toast('Ese archivo no parece un historial de la rutina');
+      return;
+    }
+    confirmarImportacion(datos);
+  };
+  lector.onerror = () => toast('No se ha podido leer el archivo');
+  lector.readAsText(f);
+  try { ev.target.value = ''; } catch (e) {}
+}
+
+function confirmarImportacion(datos) {
+  pendienteImport = datos;
+  const n = datos.historial.length;
+  const cuando = datos.exportado ? ' (del ' + esc(fechaCorta(Date.parse(datos.exportado) || Date.now())) + ')' : '';
+  abrirModal(
+    '<h3>Importar datos</h3>'
+    + '<p>El archivo tiene <b>' + n + '</b> sesiones apuntadas' + cuando + '.</p>'
+    + '<p class="sub">«Añadir» suma esas sesiones a las que ya hay en este móvil. «Reemplazar» borra lo que hay aquí y deja lo del archivo, también los pesos de la semana.</p>'
+    + '<div class="modal-foot">'
+    + '<button class="btn btn-soft" data-a="import-add" type="button">Añadir</button>'
+    + '<button class="btn btn-good" data-a="import-replace" type="button">Reemplazar</button>'
+    + '<button class="btn btn-line" data-a="close" type="button">Cancelar</button>'
+    + '</div>'
+  );
+}
+
+function importar(reemplazar) {
+  const datos = pendienteImport;
+  if (!datos) { cerrarModal(); return; }
+
+  const hist = reemplazar ? [] : cargarHistorial();
+  const nuevas = (Array.isArray(datos.historial) ? datos.historial : []).map(normalizarEntrada).filter(Boolean);
+  let añadidas = 0;
+  nuevas.forEach(n => {
+    const i = hist.findIndex(h => h.t === n.t || (h.dia === n.dia && h.ses === n.ses));
+    if (i >= 0) { if (reemplazar) hist[i] = n; }
+    else { hist.push(n); añadidas++; }
+  });
+  hist.sort((a, b) => a.t - b.t);
+  guardarHistorial(hist);
+
+  if (reemplazar) {
+    if (Array.isArray(datos.sesiones)) {
+      datos.sesiones.forEach(d => {
+        const s = SESIONES.find(x => x.n === Number(d && d.n));
+        if (!s || !d.estado || typeof d.estado !== 'object') return;
+        const base = estadoVacio(s);
+        const e = d.estado;
+        if (e.m && typeof e.m === 'object') {
+          s.ex.forEach(x => {
+            const v = e.m[x.id];
+            if (typeof v === 'string' || typeof v === 'number') base.m[x.id] = String(v);
+          });
+        }
+        if (e.sets && typeof e.sets === 'object') {
+          s.ex.forEach(x => {
+            const filas = e.sets[x.id];
+            if (!Array.isArray(filas)) return;
+            for (let k = 0; k < SETS; k++) {
+              const t = filas[k];
+              if (!t || typeof t !== 'object') continue;
+              base.sets[x.id][k] = { w: t.w == null ? '' : String(t.w), r: t.r == null ? '' : String(t.r), d: !!t.d };
+            }
+          });
+        }
+        base.warm = !!e.warm;
+        base.cool = !!e.cool;
+        if (typeof e.last === 'string') base.last = e.last;
+        store.set(claveSesion(s.n), base);
+      });
+    }
+    if (typeof datos.semana === 'string') store.set(K_SEMANA, datos.semana);
+    state = cargarEstado(ses);
+    pintarTodo();
+  }
+
+  pendienteImport = null;
+  updateProgress();
+  cerrarModal();
+  toast(reemplazar ? 'Datos reemplazados por los del archivo' : 'Añadidas ' + añadidas + ' sesiones al historial', 3400);
 }
 
 function pedirReset() {
@@ -2023,6 +2402,10 @@ function init() {
   /* Un descanso que estuviera corriendo se reanuda con la hora de fin real. */
   const timerGuardado = store.get(K_TIMER, null);
 
+  /* Si ha empezado una semana nueva, se dejan puestos los pesos y
+     repeticiones de la semana pasada y se vacían las marcas. */
+  const semanaCambiada = comprobarSemana();
+
   si = idx;
   ses = SESIONES[si];
   totalSets = ses.ex.length * SETS;
@@ -2031,6 +2414,10 @@ function init() {
 
   pintarTodo();
   updateProgress();
+
+  if (semanaCambiada) {
+    toast('Semana nueva: he dejado los pesos de la semana pasada. Solo falta ir marcando las series.', 5000);
+  }
 
   /* --- pestañas de sesión --- */
   $$('.sestabs button').forEach(b => {
@@ -2077,6 +2464,10 @@ function init() {
   });
   const ayudaBtn = document.getElementById('helpBtn');
   if (ayudaBtn) ayudaBtn.addEventListener('click', modalAyuda);
+  const histBtn = document.getElementById('histBtn');
+  if (histBtn) histBtn.addEventListener('click', modalHistorial);
+  const fileImport = document.getElementById('fileImport');
+  if (fileImport) fileImport.addEventListener('change', onFileImport);
   const imprimirBtn = document.getElementById('printBtn');
   if (imprimirBtn) imprimirBtn.addEventListener('click', () => {
     try { window.print(); } catch (e) { toast('Abre el menú del navegador y elige «Imprimir»'); }
@@ -2135,6 +2526,11 @@ function init() {
       else if (a === 'goto') { cerrarModal(); abrirSesion(Number(b.dataset.n)); }
       else if (a === 'fullscreen') pantallaCompletaVertical();
       else if (a === 'probar') probarAviso();
+      else if (a === 'historial') modalHistorial();
+      else if (a === 'exportar') exportarJSON();
+      else if (a === 'importar') pedirImportar();
+      else if (a === 'import-add') importar(false);
+      else if (a === 'import-replace') importar(true);
     });
   }
   const overlay = document.getElementById('overlay');
