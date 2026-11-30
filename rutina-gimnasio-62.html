@@ -670,7 +670,7 @@ html.girado .stat .v{font-size:1rem}
     <div>
       <span class="kicker"><span class="dot" aria-hidden="true"></span><span id="sessKicker">Sesión 1 de 3</span></span>
       <h1 id="sessTitle">Cuerpo completo</h1>
-      <p id="sessDesc">Cinta, nueve ejercicios de fuerza y bicicleta para terminar.</p>
+      <p id="sessDesc">Cinta, diez ejercicios de fuerza y bicicleta para terminar.</p>
       <div class="chips">
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg><span id="chipDur">50-65 min</span></span>
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M3.5 8.5v7M17.5 6.5v11M20.5 8.5v7M6.5 12h11"/></svg><span id="chipEx">9 ejercicios</span></span>
@@ -875,8 +875,8 @@ const SESIONES = [
   {
     n: 1,
     nombre: 'Cuerpo completo',
-    dur: '50-65 min',
-    desc: 'Cinta 10 minutos, nueve ejercicios de fuerza con tres series de cada uno y 10 minutos de bicicleta estática para terminar.',
+    dur: '55-70 min',
+    desc: 'Cinta 10 minutos, diez ejercicios de fuerza con tres series de cada uno y 10 minutos de bicicleta estática para terminar.',
     warm: {
       img: 'cinta_de_andar', nombre: 'Cinta de andar', tipo: 'Andar rápido o trotar suave',
       texto: 'Diez minutos para entrar en calor: empieza caminando y sube el ritmo poco a poco hasta notar el cuerpo caliente y la respiración algo más rápida.'
@@ -900,6 +900,8 @@ const SESIONES = [
         cue: 'Tumbado con las rodillas dobladas, sube la parte de arriba de la espalda sin tirar del cuello con las manos. Baja controlando.' },
       { id: 'remo', name: 'Remo sentado', img: 'remo_sentado', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
         cue: 'Pecho arriba y espalda recta. Lleva el maneral hacia el abdomen bajo apretando los omóplatos.' },
+      { id: 's1_jalon_pecho', name: 'Jalón al pecho', img: 'jalon_al_pecho', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+        cue: 'Rodillas bajo el tope y pecho arriba. Tira de la barra hacia el pecho llevando los codos abajo y atrás, sin echarte atrás.' },
       { id: 'scott', name: 'Scott de bíceps', img: 'scott_biceps', muscles: ['Bíceps'], min: 10, max: 12,
         cue: 'Axilas apoyadas en el banco y muñecas rectas. Sube sin balancear el cuerpo y baja hasta estirar casi del todo.' },
       { id: 'triceps', name: 'Tríceps en polea', img: 'triceps_press', muscles: ['Tríceps'], min: 10, max: 12,
@@ -909,8 +911,8 @@ const SESIONES = [
   {
     n: 2,
     nombre: 'Brazos, hombro y pierna',
-    dur: '50-65 min',
-    desc: 'Cinta 10 minutos, nueve ejercicios de fuerza con tres series de cada uno y 10 minutos de elíptica para terminar.',
+    dur: '60-75 min',
+    desc: 'Cinta 10 minutos, once ejercicios de fuerza con tres series de cada uno y 10 minutos de elíptica para terminar.',
     warm: {
       img: 'cinta_de_andar', nombre: 'Cinta de andar', tipo: 'Andar rápido o trotar suave',
       texto: 'Diez minutos para entrar en calor: empieza caminando y sube el ritmo poco a poco hasta notar el cuerpo caliente y la respiración algo más rápida.'
@@ -930,6 +932,10 @@ const SESIONES = [
         cue: 'Sube los brazos hasta la altura del hombro, sin pasar de ahí y sin subir los hombros hacia las orejas. Baja despacio.' },
       { id: 's2_jalon', name: 'Jalón de espalda', img: 'jalon_de_espalda', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
         cue: 'Pecho arriba y tronco casi recto. Tira llevando los codos hacia abajo y atrás, apretando los omóplatos al final.' },
+      { id: 's2_jalon_pecho', name: 'Jalón al pecho', img: 'jalon_al_pecho', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+        cue: 'Rodillas bajo el tope y pecho arriba. Tira de la barra hacia el pecho llevando los codos abajo y atrás, sin echarte atrás.' },
+      { id: 's2_remo', name: 'Remo sentado', img: 'remo_sentado', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+        cue: 'Pecho arriba y espalda recta. Lleva el maneral hacia el abdomen bajo apretando los omóplatos.' },
       { id: 's2_femoral', name: 'Femoral tumbado', img: 'femoral_tumbado', muscles: ['Femoral', 'Glúteos'], min: 10, max: 12,
         cue: 'Tumbado boca abajo con el rodillo en los tobillos. Lleva los talones al glúteo sin despegar la cadera del banco.' },
       { id: 's2_cuadriceps', name: 'Extensión de cuádriceps', img: 'extension_cuadriceps', muscles: ['Cuádriceps'], min: 12, max: 15,
@@ -943,8 +949,8 @@ const SESIONES = [
   {
     n: 3,
     nombre: 'Espalda, pecho y pierna',
-    dur: '55-70 min',
-    desc: 'Cinta 10 minutos, diez ejercicios de fuerza con tres series de cada uno y 10 minutos de elíptica para terminar.',
+    dur: '60-75 min',
+    desc: 'Cinta 10 minutos, once ejercicios de fuerza con tres series de cada uno y 10 minutos de elíptica para terminar.',
     warm: {
       img: 'cinta_de_andar', nombre: 'Cinta de andar', tipo: 'Andar rápido o trotar suave',
       texto: 'Diez minutos para entrar en calor: empieza caminando y sube el ritmo poco a poco hasta notar el cuerpo caliente y la respiración algo más rápida.'
@@ -958,6 +964,8 @@ const SESIONES = [
         cue: 'Cadera bien apoyada en el respaldo y la espalda recta. Sube el tronco sin echar la cabeza atrás y baja controlando, sin dar tirones.' },
       { id: 's3_jalon', name: 'Jalón al pecho', img: 'jalon_al_pecho', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
         cue: 'Rodillas bajo el tope y pecho arriba. Tira de la barra hacia el pecho llevando los codos abajo y atrás, sin echarte atrás.' },
+      { id: 's3_remo', name: 'Remo sentado', img: 'remo_sentado', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+        cue: 'Pecho arriba y espalda recta. Lleva el maneral hacia el abdomen bajo apretando los omóplatos.' },
       { id: 's3_crunch', name: 'Crunch abdominal', img: 'crunch_abdominal', muscles: ['Core'], min: 15, max: 20, bw: true,
         cue: 'Tumbado con las rodillas dobladas, sube la parte de arriba de la espalda sin tirar del cuello con las manos. Baja controlando.' },
       { id: 's3_contractora', name: 'Contractora de pecho', img: 'contractora_pecho', muscles: ['Pecho'], min: 10, max: 12,
