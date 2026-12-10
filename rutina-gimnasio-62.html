@@ -870,7 +870,7 @@ const REST = 60;         // segundos de descanso entre series
 const WARM = 10 * 60;    // calentamiento en cinta
 const COOL = 10 * 60;    // enfriamiento en bici o elíptica
 const STEP_W = 2.5;      // lo que sube o baja el peso cada toque
-const VERSION = '1.8';   // versión de la app: se ve al final de la página y en «Cómo se usa»
+const VERSION = '2.0';   // versión de la app: se ve al final de la página y en «Cómo se usa»
 const BASE_TITLE = 'Rutina 62 · Rutina de gimnasio';
 
 const SESIONES = [
@@ -1412,7 +1412,7 @@ function desbloquearAudio() {
     o.connect(g); g.connect(ctx.destination);
     o.type = 'sine'; o.frequency.value = 880;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.05, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
     o.start(t); o.stop(t + 0.09);
   } catch (e) {}
@@ -1453,9 +1453,24 @@ function pararAviso() {
 
 /* Botón «Probar el aviso»: suena al momento, dentro de un toque, así se
    comprueba en el propio iPhone que el sonido sale por encima de la música. */
+/* Diagnóstico del audio en el propio iPhone: dice si el contexto de sonido
+   está en marcha o en pausa, y desde dónde está abierta la página. Sirve
+   para saber por qué el aviso no suena en algún móvil. */
+function diagnosticoAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return 'este navegador no tiene sonido de app';
+    const ctx = prepararAudio();
+    if (!ctx) return 'el iPhone no dejó crear el audio';
+    const origen = location.protocol === 'file:' ? 'archivo abierto'
+      : (location.protocol === 'http:' || location.protocol === 'https:') ? 'página web' : 'archivo abierto';
+    return 'audio ' + (ctx.state === 'running' ? 'EN MARCHA' : ctx.state === 'suspended' ? 'EN PAUSA' : ctx.state) + ' · ' + origen;
+  } catch (e) { return 'audio con error: ' + (e && e.message ? e.message : '?'); }
+}
+
 function probarAviso() {
   sonidoAviso();
-  toast('Así suena el aviso. Si no lo oyes, deja el móvil sin modo silencio (Centro de control, icono de la campana) y sube el volumen.', 4200);
+  toast('Prueba de sonido — ' + diagnosticoAudio() + '. ¿Has oído los pitidos?', 8000);
   clearInterval(pruebaIv);
   let n = 0;
   pruebaIv = setInterval(() => {
@@ -2024,7 +2039,7 @@ function modalAyuda() {
     + '<div class="modal-foot" style="margin-top:2px"><button class="btn btn-accent" data-a="probar" type="button">Probar el aviso</button></div>'
     + '<ul class="tips">'
     + '<li><span class="ti">1</span><div><b>Marca cada serie.</b> Al tocar el ✓ se pone sola la cuenta atrás de 60 segundos.</div></li>'
-    + '<li><span class="ti">2</span><div><b>El descanso avisa fuerte.</b> Cuando llega a cero suena y sigue sonando hasta que tocas el reloj o marcas la siguiente serie. <b>Deja el móvil sin modo silencio</b> (en los iPhone nuevos se quita desde el Centro de control, con el icono de la campana): así el aviso se oye por encima de la música y la música no se para ni un momento.</div></li>'
+    + '<li><span class="ti">2</span><div><b>El descanso avisa fuerte.</b> Cuando llega a cero suena y sigue sonando hasta que tocas el reloj o marcas la siguiente serie. <b>Quita el «Modo Silencio» del iPhone</b> (Ajustes → Sonidos y vibración → Modo Silencio, que quede gris): así el aviso se oye por encima de la música y la música no se para ni un momento.</div></li>'
     + '<li><span class="ti">3</span><div><b>Apunta peso y repeticiones.</b> Con los botones − y + o escribiendo el número. El peso de una serie se copia a la siguiente.</div></li>'
     + '<li><span class="ti">4</span><div><b>Al marcar todas las series</b> la sesión se apunta sola en el historial, con la fecha de hoy y el peso total.</div></li>'
     + '<li><span class="ti">5</span><div><b>Semana nueva.</b> Cada lunes la app se prepara sola: deja puestos los pesos y repeticiones de la semana pasada y vacía las marcas. Solo hay que ir dando al ✓.</div></li>'
