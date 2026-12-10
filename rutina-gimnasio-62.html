@@ -870,7 +870,7 @@ const REST = 60;         // segundos de descanso entre series
 const WARM = 10 * 60;    // calentamiento en cinta
 const COOL = 10 * 60;    // enfriamiento en bici o elíptica
 const STEP_W = 2.5;      // lo que sube o baja el peso cada toque
-const VERSION = '1.3';   // versión de la app: se ve al final de la página y en «Cómo se usa»
+const VERSION = '1.4';   // versión de la app: se ve al final de la página y en «Cómo se usa»
 const BASE_TITLE = 'Rutina 62 · Rutina de gimnasio';
 
 const SESIONES = [
@@ -1388,7 +1388,8 @@ function sonidoAviso() {
    la app vive en «transient» (la música corre de fondo) y, mientras suena
    el aviso del descanso, se queda con la voz en «playback»: el aviso se
    oye con el iPhone en silencio y la música se para; al pararse el aviso
-   se devuelve la voz y la música puede continuar. El aviso va además
+   se suelta el audio por completo y se devuelve la voz, para que iOS avise
+   a la música de que ya puede reanudar. El aviso va además
    incrustado en el archivo como un tono (WAV), que es lo que iOS no
    bloquea tras el primer toque.
    ------------------------------------------------------------------ */
@@ -1478,7 +1479,7 @@ function vozParaLaMusica() {
 }
 
 function empezarAviso() {
-  pararAviso();
+  pararAviso(false);   // aún no suena el aviso: se mantiene el contexto de sonido
   avisoVeces = 0;
   /* El aviso se lleva la voz: en modo «playback» se oye aunque el
      interruptor de silencio esté puesto y la música de las demás apps
@@ -1509,11 +1510,23 @@ function empezarAviso() {
     vibrarAviso();
     vozDeAviso();
     if (!avisoMediaOn) sonidoAviso();
-    if (avisoVeces >= 16) pararAviso();
+    if (avisoVeces >= 16) pararAviso(true);
   }, 1950);
 }
 
-function pararAviso() {
+/* Al pararse el aviso de verdad, la app suelta el audio por completo: cierra
+   el contexto de sonido y devuelve la sesión a «transient». Con el audio
+   bien soltado, iOS avisa a las demás apps (Amazon Music...) de que la voz
+   está libre y la música puede reanudarse. El próximo pitido o aviso
+   volverán a abrir el contexto ellos solos. */
+function soltarAudio() {
+  try { if (audioCtx) audioCtx.close(); } catch (e) {}
+  audioCtx = null;
+  compAviso = null;
+  vozParaLaMusica();
+}
+
+function pararAviso(soltarTodo) {
   if (avisoIv) { clearInterval(avisoIv); avisoIv = 0; }
   if (avisoAudio) {
     try { avisoAudio.pause(); avisoAudio.currentTime = 0; } catch (e) {}
@@ -1522,7 +1535,8 @@ function pararAviso() {
   document.documentElement.classList.remove('avisando');
   const barra = document.getElementById('timerbar');
   if (barra) barra.classList.remove('alarm');
-  vozParaLaMusica();   // la voz se devuelve: la música puede continuar
+  if (soltarTodo) soltarAudio();
+  else vozParaLaMusica();
 }
 
 /* Botón «Probar el aviso»: suena al momento, dentro de un toque, así se
@@ -1543,13 +1557,13 @@ function probarAviso() {
   clearTimeout(pruebaIv);
   pruebaIv = setTimeout(() => {
     if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
-    vozParaLaMusica();
+    soltarAudio();
   }, 2800);
 }
 
 /* Tocar el reloj mientras suena: se calla y se queda unos segundos a la vista. */
 function silenciar() {
-  pararAviso();
+  pararAviso(true);
   clearTimeout(cierreIv);
   cierreIv = setTimeout(() => { if (!T.running && T.left <= 0) cerrarTimer(true); }, 6000);
 }
@@ -1846,7 +1860,7 @@ function dibujarTimer() {
 
 function abrirTimer(kind, segundos, label, title, sub, fin) {
   clearInterval(T.iv);
-  pararAviso();
+  pararAviso(true);
   clearTimeout(cierreIv);
   T.kind = kind;
   T.total = segundos;
@@ -1914,7 +1928,7 @@ function cerrarTimer(mudo) {
   T.running = false;
   T.on = false;
   store.del(K_TIMER);
-  pararAviso();
+  pararAviso(true);
   clearTimeout(cierreIv);
   const barra = document.getElementById('timerbar');
   if (barra) barra.classList.remove('on');
@@ -2446,7 +2460,7 @@ function init() {
 
   pintarTodo();
   updateProgress();
-  setText('#pieVersion', 'Versión ' + VERSION + ' · el aviso suena con el iPhone en silencio y la música se para solo mientras suena');
+  setText('#pieVersion', 'Versión ' + VERSION + ' · el aviso pausa la música y vuelve sola al pararse el aviso');
 
   if (semanaCambiada) {
     toast('Semana nueva: he dejado los pesos de la semana pasada. Solo falta ir marcando las series.', 5000);
