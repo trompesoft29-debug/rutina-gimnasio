@@ -803,6 +803,7 @@ html.girado .stat .v{font-size:1rem}
   <footer>
     <p>Rutina de fuerza de cuerpo completo · 3 días por semana · pensada para un hombre de 62 años.</p>
     <p>Si algo duele, se para. No sustituye el consejo de un médico ni de un entrenador.</p>
+    <p id="pieVersion"></p>
   </footer>
 </main>
 
@@ -869,6 +870,7 @@ const REST = 60;         // segundos de descanso entre series
 const WARM = 10 * 60;    // calentamiento en cinta
 const COOL = 10 * 60;    // enfriamiento en bici o elíptica
 const STEP_W = 2.5;      // lo que sube o baja el peso cada toque
+const VERSION = '1.1';   // versión de la app: se ve al final de la página y en «Cómo se usa»
 const BASE_TITLE = 'Rutina 62 · Rutina de gimnasio';
 
 const SESIONES = [
@@ -1395,7 +1397,7 @@ let avisoAudio = null, avisoMediaOn = false, avisoDesbloqueado = false;
 function sesionDeAudio(tipo) {
   try {
     if (navigator.audioSession && 'type' in navigator.audioSession) {
-      navigator.audioSession.type = tipo || 'playback';
+      navigator.audioSession.type = tipo || 'transient';
     }
   } catch (e) {}
 }
@@ -1417,9 +1419,10 @@ function crearAvisoAudio() {
 
 /* Se llama en cada toque de la pantalla: deja el sonido desbloqueado. */
 function desbloquearAudio() {
-  /* Se pide el modo "playback" dentro del toque: es lo que hace que el
-     iPhone deje sonar la app aunque el interruptor de silencio esté puesto. */
-  sesionDeAudio('playback');
+  /* Se pide el modo «transient» dentro del toque: los sonidos de la app se
+     comportan como avisos — suenan por encima de la música del móvil (Amazon
+     Music, Spotify...) sin cortarla, y también con el interruptor en silencio. */
+  sesionDeAudio('transient');
   const ctx = prepararAudio();
   if (ctx) {
     try {
@@ -1464,9 +1467,10 @@ let avisoIv = 0, avisoVeces = 0, cierreIv = 0, pruebaIv = 0;
 function empezarAviso() {
   pararAviso();
   avisoVeces = 0;
-  /* "playback": suena aunque el interruptor de silencio del iPhone esté
-     puesto. Al terminar se devuelve el audio a su modo normal. */
-  sesionDeAudio('playback');
+  /* «transient»: el aviso suena por encima de la música que esté puesta
+     (baja un poco su volumen mientras suena) y no la pausa; además suena
+     aunque el interruptor de silencio del iPhone esté puesto. */
+  sesionDeAudio('transient');
   const barra = document.getElementById('timerbar');
   if (barra) barra.classList.add('alarm');
   document.documentElement.classList.add('avisando');
@@ -1509,7 +1513,7 @@ function pararAviso() {
 /* Botón «Probar el aviso»: suena al momento, dentro de un toque, así se
    comprueba en el propio iPhone que el sonido sale. */
 function probarAviso() {
-  sesionDeAudio('playback');
+  sesionDeAudio('transient');
   const a = crearAvisoAudio();
   if (a) {
     try {
@@ -2085,14 +2089,14 @@ function modalAyuda() {
     + '<p>Todo se hace desde esta pantalla y funciona sin internet. Los pesos se quedan guardados en este dispositivo.</p>'
     + '<ul class="tips">'
     + '<li><span class="ti">1</span><div><b>Marca cada serie.</b> Al tocar el ✓ se pone sola la cuenta atrás de 60 segundos.</div></li>'
-    + '<li><span class="ti">2</span><div><b>El descanso avisa fuerte.</b> Cuando llega a cero suena y sigue sonando hasta que tocas el reloj o marcas la siguiente serie.</div></li>'
+    + '<li><span class="ti">2</span><div><b>El descanso avisa fuerte.</b> Cuando llega a cero suena y sigue sonando hasta que tocas el reloj o marcas la siguiente serie. Los avisos suenan por encima de la música que estés escuchando y no la cortan.</div></li>'
     + '<li><span class="ti">3</span><div><b>Apunta peso y repeticiones.</b> Con los botones − y + o escribiendo el número. El peso de una serie se copia a la siguiente.</div></li>'
     + '<li><span class="ti">4</span><div><b>Al marcar todas las series</b> la sesión se apunta sola en el historial, con la fecha de hoy y el peso total.</div></li>'
     + '<li><span class="ti">5</span><div><b>Semana nueva.</b> Cada lunes la app se prepara sola: deja puestos los pesos y repeticiones de la semana pasada y vacía las marcas. Solo hay que ir dando al ✓.</div></li>'
     + '<li><span class="ti">6</span><div><b>Historial</b> (el icono del gráfico, arriba): sesiones por semana, series y peso, y los botones para <b>exportar e importar</b> todos los datos en un archivo JSON.</div></li>'
     + '<li><span class="ti">7</span><div><b>La pantalla no se apaga</b> mientras la app está abierta. Si el móvil se gira, la app sigue igual; para que el iPhone no gire nunca, bloqueo de orientación del Centro de Control.</div></li>'
     + '</ul>'
-    + '<p class="sub">Semana actual: <b>' + esc(sem) + '</b>. Pulsa «Probar el aviso» para oír cómo suena el final del descanso.</p>'
+    + '<p class="sub">Versión <b>' + VERSION + '</b> · Semana actual: <b>' + esc(sem) + '</b>. Pulsa «Probar el aviso» para oír cómo suena el final del descanso.</p>'
     + (puedeCompleto ? '<p class="sub">En Android, «Pantalla completa» bloquea del todo el giro.</p>' : '')
     + '<div class="modal-foot">'
     + '<button class="btn btn-soft" data-a="probar" type="button">Probar el aviso</button>'
@@ -2197,6 +2201,7 @@ function datosExportables() {
   return {
     app: 'Rutina 62',
     version: 2,
+    appVersion: VERSION,
     exportado: new Date().toISOString(),
     semana: store.get(K_SEMANA, null),
     historial: cargarHistorial(),
@@ -2425,6 +2430,7 @@ function init() {
 
   pintarTodo();
   updateProgress();
+  setText('#pieVersion', 'Versión ' + VERSION + ' · la música del móvil sigue sonando');
 
   if (semanaCambiada) {
     toast('Semana nueva: he dejado los pesos de la semana pasada. Solo falta ir marcando las series.', 5000);
