@@ -870,7 +870,7 @@ const REST = 60;         // segundos de descanso entre series
 const WARM = 10 * 60;    // calentamiento en cinta
 const COOL = 10 * 60;    // enfriamiento en bici o elíptica
 const STEP_W = 2.5;      // lo que sube o baja el peso cada toque
-const VERSION = '1.7';   // versión de la app: se ve al final de la página y en «Cómo se usa»
+const VERSION = '1.8';   // versión de la app: se ve al final de la página y en «Cómo se usa»
 const BASE_TITLE = 'Rutina 62 · Rutina de gimnasio';
 
 const SESIONES = [
@@ -1455,7 +1455,7 @@ function pararAviso() {
    comprueba en el propio iPhone que el sonido sale por encima de la música. */
 function probarAviso() {
   sonidoAviso();
-  toast('Así suena el aviso. Si no lo oyes, quita el interruptor de silencio del iPhone y sube el volumen.', 4200);
+  toast('Así suena el aviso. Si no lo oyes, deja el móvil sin modo silencio (Centro de control, icono de la campana) y sube el volumen.', 4200);
   clearInterval(pruebaIv);
   let n = 0;
   pruebaIv = setInterval(() => {
@@ -2021,9 +2021,10 @@ function modalAyuda() {
   abrirModal(
     '<h3>Cómo se usa</h3>'
     + '<p>Todo se hace desde esta pantalla y funciona sin internet. Los pesos se quedan guardados en este dispositivo.</p>'
+    + '<div class="modal-foot" style="margin-top:2px"><button class="btn btn-accent" data-a="probar" type="button">Probar el aviso</button></div>'
     + '<ul class="tips">'
     + '<li><span class="ti">1</span><div><b>Marca cada serie.</b> Al tocar el ✓ se pone sola la cuenta atrás de 60 segundos.</div></li>'
-    + '<li><span class="ti">2</span><div><b>El descanso avisa fuerte.</b> Cuando llega a cero suena y sigue sonando hasta que tocas el reloj o marcas la siguiente serie. <b>Deja el interruptor de silencio del iPhone quitado</b>: así el aviso se oye por encima de la música y la música no se para ni un momento.</div></li>'
+    + '<li><span class="ti">2</span><div><b>El descanso avisa fuerte.</b> Cuando llega a cero suena y sigue sonando hasta que tocas el reloj o marcas la siguiente serie. <b>Deja el móvil sin modo silencio</b> (en los iPhone nuevos se quita desde el Centro de control, con el icono de la campana): así el aviso se oye por encima de la música y la música no se para ni un momento.</div></li>'
     + '<li><span class="ti">3</span><div><b>Apunta peso y repeticiones.</b> Con los botones − y + o escribiendo el número. El peso de una serie se copia a la siguiente.</div></li>'
     + '<li><span class="ti">4</span><div><b>Al marcar todas las series</b> la sesión se apunta sola en el historial, con la fecha de hoy y el peso total.</div></li>'
     + '<li><span class="ti">5</span><div><b>Semana nueva.</b> Cada lunes la app se prepara sola: deja puestos los pesos y repeticiones de la semana pasada y vacía las marcas. Solo hay que ir dando al ✓.</div></li>'
@@ -2364,7 +2365,7 @@ function init() {
 
   pintarTodo();
   updateProgress();
-  setText('#pieVersion', 'Versión ' + VERSION + ' · con el interruptor quitado: el aviso suena y la música no se para');
+  setText('#pieVersion', 'Versión ' + VERSION + ' · el aviso suena y la música no se para (deja el móvil sin modo silencio)');
 
   if (semanaCambiada) {
     toast('Semana nueva: he dejado los pesos de la semana pasada. Solo falta ir marcando las series.', 5000);
