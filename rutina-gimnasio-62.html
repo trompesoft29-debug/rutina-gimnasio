@@ -870,7 +870,7 @@ const REST = 60;         // segundos de descanso entre series
 const WARM = 10 * 60;    // calentamiento en cinta
 const COOL = 10 * 60;    // enfriamiento en bici o elíptica
 const STEP_W = 2.5;      // lo que sube o baja el peso cada toque
-const VERSION = '1.4';   // versión de la app: se ve al final de la página y en «Cómo se usa»
+const VERSION = '1.5';   // versión de la app: se ve al final de la página y en «Cómo se usa»
 const BASE_TITLE = 'Rutina 62 · Rutina de gimnasio';
 
 const SESIONES = [
@@ -1383,10 +1383,12 @@ function sonidoAviso() {
 /* ------------------------------------------------------------------
    EL AVISO EN EL IPHONE
    El iPhone silencia el audio de una página cuando el interruptor de
-   silencio está puesto; solo el modo «playback» lo ignora, y ese modo
-   también pausa la música de las demás apps (Amazon Music...). Por eso
-   la app vive en «transient» (la música corre de fondo) y, mientras suena
-   el aviso del descanso, se queda con la voz en «playback»: el aviso se
+   silencio está puesto; solo los modos exclusivos lo ignoran («playback»
+   y «transient-solo») y pausan la música de las demás apps (Amazon
+   Music...). Por eso la app vive en «transient» (la música corre de fondo)
+   y, mientras suena el aviso del descanso, se queda con la voz en
+   «transient-solo» —el modo que, según la especificación, reanuda la
+   música al terminar—: el aviso se
    oye con el iPhone en silencio y la música se para; al pararse el aviso
    se suelta el audio por completo y se devuelve la voz, para que iOS avise
    a la música de que ya puede reanudar. El aviso va además
@@ -1466,13 +1468,18 @@ function vibrarAviso() {
 /* El aviso no se calla solo: repite la ráfaga hasta que se toca el reloj o se
    marca la siguiente serie (16 veces, unos 31 segundos). */
 let avisoIv = 0, avisoVeces = 0, cierreIv = 0, pruebaIv = 0;
+/* Modo de audio mientras suena el aviso. «transient-solo» es el único modo
+   cuya definición incluye reanudar la música de las demás apps cuando el
+   audio termina; «playback» es el alternativo (pausa la música, pero al
+   parar el aviso no la devuelve). */
+const MODO_AVISO = 'transient-solo';
+
 /* Mientras el aviso suena, la app se queda con la voz del iPhone en modo
-   «playback»: es el único modo que se oye con el interruptor de silencio
-   puesto y el que hace que la música de las demás apps (Amazon Music...)
-   se pare mientras el aviso suena. Al pararse el aviso, la voz se devuelve
-   a «transient» para que la música pueda continuar. */
+   exclusivo: se oye con el interruptor de silencio puesto y para la música
+   de las demás apps (Amazon Music...). Al pararse el aviso, la voz se
+   devuelve a «transient» y se suelta el audio por completo. */
 function vozDeAviso() {
-  sesionDeAudio('playback');
+  sesionDeAudio(MODO_AVISO);
 }
 function vozParaLaMusica() {
   sesionDeAudio('transient');
