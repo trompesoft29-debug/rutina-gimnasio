@@ -312,7 +312,7 @@ html[data-theme="dark"] .topbar{background:rgba(7,18,27,.86); border-bottom-colo
 }
 .mfield svg{width:15px; height:15px; color:var(--ink3); flex-shrink:0}
 .mfield input{
-  width:60px; height:32px; border:1px solid var(--line); border-radius:8px;
+  width:auto; min-width:52px; max-width:100%; field-sizing:content; height:32px; border:1px solid var(--line); border-radius:8px;
   background:var(--surface); color:var(--ink); text-align:center;
   font-size:1rem; font-weight:750;
 }
@@ -870,7 +870,7 @@ const REST = 60;         // segundos de descanso entre series
 const WARM = 10 * 60;    // calentamiento en cinta
 const COOL = 10 * 60;    // enfriamiento en bici o elíptica
 const STEP_W = 2.5;      // lo que sube o baja el peso cada toque
-const VERSION = '2.0';   // versión de la app: se ve al final de la página y en «Cómo se usa»
+const VERSION = '2.3';   // versión de la app: se ve al final de la página y en «Cómo se usa»
 const BASE_TITLE = 'Rutina 62 · Rutina de gimnasio';
 
 const SESIONES = [
@@ -888,25 +888,25 @@ const SESIONES = [
       texto: 'Diez minutos de bicicleta estática a ritmo suave, sin forzar, para que las pulsaciones bajen poco a poco. Si la bici está ocupada, la elíptica vale igual.'
     },
     ex: [
-      { id: 'prensa', name: 'Prensa de piernas', img: 'prensa', muscles: ['Cuádriceps', 'Glúteos'], min: 10, max: 12,
+      { id: 'prensa', name: 'Prensa de piernas', img: 'prensa', muscles: ['Cuádriceps', 'Glúteos'], min: 10, max: 12, maq: '24/25/26',
         cue: 'Pies planos en la plataforma y rodillas alineadas con los pies. Baja controlando, sin despegar la cadera del respaldo.' },
-      { id: 'femoral', name: 'Femoral sentado', img: 'femoral_sentado', muscles: ['Femoral', 'Glúteos'], min: 10, max: 12,
+      { id: 'femoral', name: 'Femoral sentado', img: 'femoral_sentado', muscles: ['Femoral', 'Glúteos'], min: 10, max: 12, maq: '11/12/13/14',
         cue: 'Espalda apoyada en el respaldo y el rodillo justo encima del talón. Lleva los talones hacia el glúteo y vuelve despacio, sin soltar de golpe.' },
-      { id: 'gemelos', name: 'Extensión de gemelo', img: 'extension_gemelo', muscles: ['Gemelos'], min: 12, max: 15,
+      { id: 'gemelos', name: 'Extensión de gemelo', img: 'extension_gemelo', muscles: ['Gemelos'], min: 12, max: 15, maq: '46',
         cue: 'Sube despacio sobre las puntas de los pies, aguanta un segundo arriba y baja en 3 segundos. Sin rebotar.' },
-      { id: 'pecho', name: 'Press pectoral en máquina', img: 'press_pectoral', muscles: ['Pecho', 'Tríceps'], min: 10, max: 12,
+      { id: 'pecho', name: 'Press pectoral en máquina', img: 'press_pectoral', muscles: ['Pecho', 'Tríceps'], min: 10, max: 12, maq: '15/17',
         cue: 'Espalda y nuca apoyadas en el respaldo. Empuja hasta casi estirar los codos y vuelve en 2 o 3 segundos.' },
-      { id: 'hombros', name: 'Press de hombro', img: 'press_hombro', muscles: ['Hombros', 'Tríceps'], min: 10, max: 12,
+      { id: 'hombros', name: 'Press de hombro', img: 'press_hombro', muscles: ['Hombros', 'Tríceps'], min: 10, max: 12, maq: '27',
         cue: 'Sentado con la espalda apoyada, sube sin arquear la zona lumbar y baja controlando.' },
-      { id: 'crunch', name: 'Crunch abdominal', img: 'crunch_abdominal', muscles: ['Core'], min: 15, max: 20, bw: true,
+      { id: 'crunch', name: 'Crunch abdominal', img: 'crunch_abdominal', muscles: ['Core'], min: 15, max: 20, maq: '8', bw: true,
         cue: 'Tumbado con las rodillas dobladas, sube la parte de arriba de la espalda sin tirar del cuello con las manos. Baja controlando.' },
-      { id: 'remo', name: 'Remo sentado', img: 'remo_sentado', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+      { id: 'remo', name: 'Remo sentado', img: 'remo_sentado', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12, maq: '29/30',
         cue: 'Pecho arriba y espalda recta. Lleva el maneral hacia el abdomen bajo apretando los omóplatos.' },
-      { id: 's1_jalon_pecho', name: 'Jalón al pecho', img: 'jalon_al_pecho', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+      { id: 's1_jalon_pecho', name: 'Jalón al pecho', img: 'jalon_al_pecho', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12, maq: '9',
         cue: 'Rodillas bajo el tope y pecho arriba. Tira de la barra hacia el pecho llevando los codos abajo y atrás, sin echarte atrás.' },
-      { id: 'scott', name: 'Scott de bíceps', img: 'scott_biceps', muscles: ['Bíceps'], min: 10, max: 12,
+      { id: 'scott', name: 'Scott de bíceps', img: 'scott_biceps', muscles: ['Bíceps'], min: 10, max: 12, maq: '5',
         cue: 'Axilas apoyadas en el banco y muñecas rectas. Sube sin balancear el cuerpo y baja hasta estirar casi del todo.' },
-      { id: 'triceps', name: 'Tríceps en polea', img: 'triceps_press', muscles: ['Tríceps'], min: 10, max: 12,
+      { id: 'triceps', name: 'Tríceps en polea', img: 'triceps_press', muscles: ['Tríceps'], min: 10, max: 12, maq: '2/3',
         cue: 'Codos pegados al cuerpo y quietos. Estira los brazos hacia abajo y vuelve despacio sin separar los codos.' }
     ]
   },
@@ -924,27 +924,27 @@ const SESIONES = [
       texto: 'Diez minutos de elíptica a ritmo suave, sin forzar, para que las pulsaciones bajen poco a poco. Si está ocupada, la bicicleta estática vale igual.'
     },
     ex: [
-      { id: 's2_scott', name: 'Scott de bíceps', img: 'scott_biceps', muscles: ['Bíceps'], min: 10, max: 12,
+      { id: 's2_scott', name: 'Scott de bíceps', img: 'scott_biceps', muscles: ['Bíceps'], min: 10, max: 12, maq: '5',
         cue: 'Axilas apoyadas en el banco y muñecas rectas. Sube sin balancear el cuerpo y baja hasta estirar casi del todo.' },
-      { id: 's2_curl', name: 'Curl de bíceps', img: 'curl_biceps', muscles: ['Bíceps'], min: 10, max: 12,
+      { id: 's2_curl', name: 'Curl de bíceps', img: 'curl_biceps', muscles: ['Bíceps'], min: 10, max: 12, maq: '4',
         cue: 'Codos pegados al cuerpo y quietos. Sube la mancuerna sin mover el hombro y baja en 3 segundos.' },
-      { id: 's2_triceps', name: 'Tríceps en polea', img: 'triceps_press', muscles: ['Tríceps'], min: 10, max: 12,
+      { id: 's2_triceps', name: 'Tríceps en polea', img: 'triceps_press', muscles: ['Tríceps'], min: 10, max: 12, maq: '2/3',
         cue: 'Codos pegados al cuerpo y quietos. Estira los brazos hacia abajo y vuelve despacio sin separar los codos.' },
-      { id: 's2_lateral', name: 'Elevación lateral de hombro', img: 'elevacion_lateral_hombro', muscles: ['Hombros'], min: 12, max: 15,
+      { id: 's2_lateral', name: 'Elevación lateral de hombro', img: 'elevacion_lateral_hombro', muscles: ['Hombros'], min: 12, max: 15, maq: '28',
         cue: 'Sube los brazos hasta la altura del hombro, sin pasar de ahí y sin subir los hombros hacia las orejas. Baja despacio.' },
-      { id: 's2_jalon', name: 'Jalón de espalda', img: 'jalon_de_espalda', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+      { id: 's2_jalon', name: 'Jalón de espalda', img: 'jalon_de_espalda', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12, maq: '31/32',
         cue: 'Pecho arriba y tronco casi recto. Tira llevando los codos hacia abajo y atrás, apretando los omóplatos al final.' },
-      { id: 's2_jalon_pecho', name: 'Jalón al pecho', img: 'jalon_al_pecho', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+      { id: 's2_jalon_pecho', name: 'Jalón al pecho', img: 'jalon_al_pecho', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12, maq: '9',
         cue: 'Rodillas bajo el tope y pecho arriba. Tira de la barra hacia el pecho llevando los codos abajo y atrás, sin echarte atrás.' },
-      { id: 's2_remo', name: 'Remo sentado', img: 'remo_sentado', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+      { id: 's2_remo', name: 'Remo sentado', img: 'remo_sentado', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12, maq: '29/30',
         cue: 'Pecho arriba y espalda recta. Lleva el maneral hacia el abdomen bajo apretando los omóplatos.' },
-      { id: 's2_femoral', name: 'Femoral tumbado', img: 'femoral_tumbado', muscles: ['Femoral', 'Glúteos'], min: 10, max: 12,
+      { id: 's2_femoral', name: 'Femoral tumbado', img: 'femoral_tumbado', muscles: ['Femoral', 'Glúteos'], min: 10, max: 12, maq: '43/44/45',
         cue: 'Tumbado boca abajo con el rodillo en los tobillos. Lleva los talones al glúteo sin despegar la cadera del banco.' },
-      { id: 's2_cuadriceps', name: 'Extensión de cuádriceps', img: 'extension_cuadriceps', muscles: ['Cuádriceps'], min: 12, max: 15,
+      { id: 's2_cuadriceps', name: 'Extensión de cuádriceps', img: 'extension_cuadriceps', muscles: ['Cuádriceps'], min: 12, max: 15, maq: '12/14/33/34/35',
         cue: 'Espalda apoyada y el rodillo sobre el empeine. Estira las piernas y aguanta arriba un segundo antes de bajar.' },
-      { id: 's2_prensa', name: 'Prensa de piernas', img: 'prensa', muscles: ['Cuádriceps', 'Glúteos'], min: 10, max: 12,
+      { id: 's2_prensa', name: 'Prensa de piernas', img: 'prensa', muscles: ['Cuádriceps', 'Glúteos'], min: 10, max: 12, maq: '24/25/26',
         cue: 'Pies planos en la plataforma y rodillas alineadas con los pies. Baja controlando, sin despegar la cadera del respaldo.' },
-      { id: 's2_gluteo', name: 'Patada de glúteo', img: 'patada_gluteo', muscles: ['Glúteos'], min: 12, max: 15,
+      { id: 's2_gluteo', name: 'Patada de glúteo', img: 'patada_gluteo', muscles: ['Glúteos'], min: 12, max: 15, maq: '22/23',
         cue: 'Apoya bien el tronco y empuja el pedal con el talón hacia atrás, apretando el glúteo. Vuelve sin dejar caer el peso de golpe.' }
     ]
   },
@@ -962,27 +962,27 @@ const SESIONES = [
       texto: 'Diez minutos de elíptica a ritmo suave, sin forzar, para que las pulsaciones bajen poco a poco. Si está ocupada, la bicicleta estática vale igual.'
     },
     ex: [
-      { id: 's3_espalda', name: 'Extensión de espalda', img: 'extension_espalda', muscles: ['Lumbar', 'Glúteos'], min: 12, max: 15,
+      { id: 's3_espalda', name: 'Extensión de espalda', img: 'extension_espalda', muscles: ['Lumbar', 'Glúteos'], min: 12, max: 15, maq: '36/37',
         cue: 'Cadera bien apoyada en el respaldo y la espalda recta. Sube el tronco sin echar la cabeza atrás y baja controlando, sin dar tirones.' },
-      { id: 's3_jalon', name: 'Jalón al pecho', img: 'jalon_al_pecho', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+      { id: 's3_jalon', name: 'Jalón al pecho', img: 'jalon_al_pecho', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12, maq: '9',
         cue: 'Rodillas bajo el tope y pecho arriba. Tira de la barra hacia el pecho llevando los codos abajo y atrás, sin echarte atrás.' },
-      { id: 's3_remo', name: 'Remo sentado', img: 'remo_sentado', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12,
+      { id: 's3_remo', name: 'Remo sentado', img: 'remo_sentado', muscles: ['Espalda', 'Bíceps'], min: 10, max: 12, maq: '29/30',
         cue: 'Pecho arriba y espalda recta. Lleva el maneral hacia el abdomen bajo apretando los omóplatos.' },
-      { id: 's3_crunch', name: 'Crunch abdominal', img: 'crunch_abdominal', muscles: ['Core'], min: 15, max: 20, bw: true,
+      { id: 's3_crunch', name: 'Crunch abdominal', img: 'crunch_abdominal', muscles: ['Core'], min: 15, max: 20, maq: '8', bw: true,
         cue: 'Tumbado con las rodillas dobladas, sube la parte de arriba de la espalda sin tirar del cuello con las manos. Baja controlando.' },
-      { id: 's3_contractora', name: 'Contractora de pecho', img: 'contractora_pecho', muscles: ['Pecho'], min: 10, max: 12,
+      { id: 's3_contractora', name: 'Contractora de pecho', img: 'contractora_pecho', muscles: ['Pecho'], min: 10, max: 12, maq: '16',
         cue: 'Espalda apoyada y codos a la altura del pecho. Junta los brazos delante apretando el pecho un segundo y abre despacio hasta notar el estiramiento.' },
-      { id: 's3_deltoide', name: 'Deltoide posterior', img: 'deltoide_posterior', muscles: ['Hombro', 'Espalda'], min: 12, max: 15,
+      { id: 's3_deltoide', name: 'Deltoide posterior', img: 'deltoide_posterior', muscles: ['Hombro', 'Espalda'], min: 12, max: 15, maq: '18/19/20/21',
         cue: 'Pecho contra el respaldo y codos un poco doblados. Abre los brazos hacia atrás apretando el hombro, sin subirlos ni encogerte.' },
-      { id: 's3_prensa', name: 'Prensa de piernas', img: 'prensa', muscles: ['Cuádriceps', 'Glúteos'], min: 10, max: 12,
+      { id: 's3_prensa', name: 'Prensa de piernas', img: 'prensa', muscles: ['Cuádriceps', 'Glúteos'], min: 10, max: 12, maq: '24/25/26',
         cue: 'Pies planos en la plataforma y rodillas alineadas con los pies. Baja controlando, sin despegar la cadera del respaldo.' },
-      { id: 's3_abductor', name: 'Abductor', img: 'abductor', muscles: ['Abductores', 'Glúteos'], min: 12, max: 15,
+      { id: 's3_abductor', name: 'Abductor', img: 'abductor', muscles: ['Abductores', 'Glúteos'], min: 12, max: 15, maq: '38/39/40/41',
         cue: 'Sentado con la espalda apoyada. Abre las piernas contra las almohadillas y aguanta un segundo abierto antes de volver despacio.' },
-      { id: 's3_adductor', name: 'Adductor', img: 'adductor', muscles: ['Aductores'], min: 12, max: 15,
+      { id: 's3_adductor', name: 'Adductor', img: 'adductor', muscles: ['Aductores'], min: 12, max: 15, maq: '38/39/40/41',
         cue: 'Sentado y bien apoyado. Cierra las piernas apretando las almohadillas y vuelve sin dejar que se abran de golpe.' },
-      { id: 's3_scott', name: 'Scott de bíceps', img: 'scott_biceps', muscles: ['Bíceps'], min: 10, max: 12,
+      { id: 's3_scott', name: 'Scott de bíceps', img: 'scott_biceps', muscles: ['Bíceps'], min: 10, max: 12, maq: '5',
         cue: 'Axilas apoyadas en el banco y muñecas rectas. Sube sin balancear el cuerpo y baja hasta estirar casi del todo.' },
-      { id: 's3_triceps', name: 'Tríceps en polea', img: 'triceps_press', muscles: ['Tríceps'], min: 10, max: 12,
+      { id: 's3_triceps', name: 'Tríceps en polea', img: 'triceps_press', muscles: ['Tríceps'], min: 10, max: 12, maq: '2/3',
         cue: 'Codos pegados al cuerpo y quietos. Estira los brazos hacia abajo y vuelve despacio sin separar los codos.' }
     ]
   }
@@ -1589,6 +1589,13 @@ function filaHTML(e, i) {
     + '</div>';
 }
 
+/* Número de máquina: manda lo que uno haya escrito en la tarjeta; si aún no
+   se ha escrito nada, se muestra el número de gimnasio que viene de serie. */
+function valorMaquina(e) {
+  const v = state.m ? state.m[e.id] : undefined;
+  return (v === undefined || v === null || v === '') ? (e.maq || '') : v;
+}
+
 function planHTML(e, n) {
   return '<li id="pl-' + e.id + '"><a href="#ex-' + e.id + '">'
     + '<span class="pchk" aria-hidden="true">&#10003;</span>'
@@ -1605,6 +1612,7 @@ function tarjetaHTML(e, n) {
     ? '<img src="' + src + '" alt="' + esc(e.name) + '" loading="lazy" decoding="async">'
     : '<span class="noimg" aria-hidden="true">💪</span>';
   const u = unidad(e);
+  const maqV = valorMaquina(e);
   const filas = [];
   for (let i = 0; i < SETS; i++) filas.push(filaHTML(e, i));
   const completo = state.sets[e.id].every(x => x.d);
@@ -1628,8 +1636,8 @@ function tarjetaHTML(e, n) {
     + '<p class="cue">' + SVG.bombilla + '<span>' + esc(e.cue) + '</span></p>'
     + '<div class="machine">'
     + '<label class="mfield">' + SVG.maquina + 'Máquina nº'
-    + '<input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="done" data-f="m"'
-    + ' value="' + esc(state.m[e.id] || '') + '" placeholder="—" aria-label="Número de máquina de ' + esc(e.name) + '">'
+    + '<input type="text" inputmode="text" autocomplete="off" spellcheck="false" enterkeyhint="done" data-f="m"'
+    + ' size="' + Math.max(4, maqV.length + 1) + '" value="' + esc(maqV) + '" placeholder="—" aria-label="Número de máquina de ' + esc(e.name) + '">'
     + '</label>'
     + (e.bw ? '<span class="pill">Sin peso</span>' : '')
     + '</div>'
@@ -1968,7 +1976,7 @@ function onInput(el) {
   if (f === 'm') {
     const card = el.closest('[data-ex]');
     if (!card) return;
-    const v = el.value.replace(/[^0-9]/g, '').slice(0, 4);
+    const v = el.value.replace(/[^0-9/]/g, '').slice(0, 20);
     state.m[card.dataset.ex] = v;
     if (el.value !== v) el.value = v;
     guardar();
